@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sons, audioUrl, type TypeSon, type Son } from '../data/sons'
-import { ajouterBonneReponse, creerQuestion, sonsDuNiveau } from './logique'
+import { ajouterBonneReponse, creerQuestion, nouveauxSons, sonsDuNiveau } from './logique'
 import { jouerSon } from '../utils/audio'
 import { useProgression } from '../utils/progression'
 import EnteteJeu from '../components/EnteteJeu'
 import Icone from '../components/Icone'
 import Lettres from '../components/Lettres'
-import Lumi from '../components/Lumi'
+import LumiJeu from '../components/LumiJeu'
+
+// Attente avant la question suivante (ms). Plus long quand Lumi annonce un nouveau son (≈ 2 s).
+const PAUSE = 1200
+const PAUSE_NOUVEAU_SON = 2600
 
 interface Props {
   jeuId: string // pour ranger la progression (ex. 'sons')
@@ -40,10 +44,14 @@ export default function JeuDesSons({ jeuId, type }: Props) {
       // si l'enfant vient de passer un niveau, la prochaine question inclut déjà les nouveaux sons.
       const suivante = ajouterBonneReponse(progression)
       setProgression(suivante)
+      // Niveau suivant avec des nouveaux sons ? La prochaine question portera sur l'un d'eux.
+      const nouveaux = suivante.niveau > progression.niveau ? nouveauxSons(sonsDuType, suivante.niveau) : []
       setTimeout(() => {
-        setQuestion(creerQuestion(sonsDuNiveau(sonsDuType, suivante.niveau), question.cible))
+        const sonsPossibles = sonsDuNiveau(sonsDuType, suivante.niveau)
+        const parmi = nouveaux.length > 0 ? nouveaux : sonsPossibles
+        setQuestion(creerQuestion(sonsPossibles, question.cible, parmi))
         setGagne(false)
-      }, 1200)
+      }, nouveaux.length > 0 ? PAUSE_NOUVEAU_SON : PAUSE)
     } else {
       setErreurId(son.id)
       setTimeout(() => {
@@ -52,6 +60,9 @@ export default function JeuDesSons({ jeuId, type }: Props) {
       }, 500)
     }
   }
+
+  // On vient de passer un niveau (compteur revenu à 0) qui apporte des nouveaux sons ?
+  const nouveauSon = gagne && progression.bonnes === 0 && nouveauxSons(sonsDuType, progression.niveau).length > 0
 
   const classe = (son: Son) => {
     if (gagne && son.id === question.cible.id) return 'carte carte--juste'
@@ -63,14 +74,7 @@ export default function JeuDesSons({ jeuId, type }: Props) {
     <main className="jeu">
       <EnteteJeu etoiles={etoiles} progression={progression} />
 
-      {/* Lumi se tait pendant le jeu, et dit « Bravo ! » quand c'est gagné */}
-      <div className="jeu__lumi">
-        <Lumi
-          taille={110}
-          message={gagne ? 'Bravo !' : undefined}
-          son={gagne ? 'lumi-bravo' : undefined}
-        />
-      </div>
+      <LumiJeu gagne={gagne} nouveauSon={nouveauSon} />
 
       <button className="btn-ecouter" aria-label="Réécouter le son" onClick={() => jouerSon(audioUrl(question.cible))}>
         <Icone nom="ecouter" taille={80} />

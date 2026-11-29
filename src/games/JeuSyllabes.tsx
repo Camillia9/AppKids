@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sons, audioUrl } from '../data/sons'
-import { ajouterBonneReponse, choisirCible, estBonneSyllabe, lettresDisponibles, sonsDuNiveau } from './logique'
+import { ajouterBonneReponse, choisirCible, estBonneSyllabe, lettresDisponibles, nouveauxSons, sonsDuNiveau } from './logique'
 import { jouerSon } from '../utils/audio'
 import { useProgression } from '../utils/progression'
 import EnteteJeu from '../components/EnteteJeu'
 import Icone from '../components/Icone'
-import Lumi from '../components/Lumi'
+import LumiJeu from '../components/LumiJeu'
 
 type Etat = 'jeu' | 'gagne' | 'erreur'
 
 const toutesLesSyllabes = sons.filter((s) => s.type === 'syllabe')
+
+// Attente avant la syllabe suivante (ms). Plus long quand Lumi annonce un nouveau son (≈ 2 s).
+const PAUSE = 1500
+const PAUSE_NOUVEAU_SON = 2600
 
 interface Props {
   jeuId: string // pour ranger la progression (ex. 'construire')
@@ -44,13 +48,15 @@ export default function JeuSyllabes({ jeuId }: Props) {
       setEtoiles((e) => e + 1) // (c'est Lumi qui dit « Bravo ! », voir plus bas)
       const suivante = ajouterBonneReponse(progression)
       setProgression(suivante)
+      // Niveau suivant avec des nouvelles syllabes ? La prochaine sera l'une d'elles.
+      const nouvelles = suivante.niveau > progression.niveau ? nouveauxSons(toutesLesSyllabes, suivante.niveau) : []
       setTimeout(() => {
-        // les syllabes du NOUVEAU niveau (au cas où il vient de changer)
-        setCible(choisirCible(sonsDuNiveau(toutesLesSyllabes, suivante.niveau), cible))
+        const parmi = nouvelles.length > 0 ? nouvelles : sonsDuNiveau(toutesLesSyllabes, suivante.niveau)
+        setCible(choisirCible(parmi, cible))
         setConsonne(null)
         setVoyelle(null)
         setEtat('jeu')
-      }, 1500)
+      }, nouvelles.length > 0 ? PAUSE_NOUVEAU_SON : PAUSE)
     } else {
       setEtat('erreur')
       setTimeout(() => {
@@ -62,6 +68,10 @@ export default function JeuSyllabes({ jeuId }: Props) {
     }
   }
 
+  // On vient de passer un niveau (compteur revenu à 0) qui apporte des nouvelles syllabes ?
+  const nouveauSon =
+    etat === 'gagne' && progression.bonnes === 0 && nouveauxSons(toutesLesSyllabes, progression.niveau).length > 0
+
   const bloque = etat !== 'jeu'
   const classeCase = `case ${etat === 'gagne' ? 'case--juste' : ''} ${etat === 'erreur' ? 'case--erreur' : ''}`
 
@@ -69,14 +79,7 @@ export default function JeuSyllabes({ jeuId }: Props) {
     <main className="jeu">
       <EnteteJeu etoiles={etoiles} progression={progression} />
 
-      {/* Lumi se tait pendant le jeu, et dit « Bravo ! » quand c'est gagné */}
-      <div className="jeu__lumi">
-        <Lumi
-          taille={110}
-          message={etat === 'gagne' ? 'Bravo !' : undefined}
-          son={etat === 'gagne' ? 'lumi-bravo' : undefined}
-        />
-      </div>
+      <LumiJeu gagne={etat === 'gagne'} nouveauSon={nouveauSon} />
 
       <button className="btn-ecouter" aria-label="Réécouter le son" onClick={() => jouerSon(audioUrl(cible))}>
         <Icone nom="ecouter" taille={80} />

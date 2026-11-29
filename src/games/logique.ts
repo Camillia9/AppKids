@@ -19,8 +19,10 @@ export function choisirCible(sons: Son[], precedente?: Son): Son {
   return candidats[Math.floor(Math.random() * candidats.length)]
 }
 
-export function creerQuestion(sons: Son[], precedente?: Son): Question {
-  const cible = choisirCible(sons, precedente)
+// sons : les cartes possibles. parmi : où choisir la bonne réponse (par défaut, n'importe laquelle).
+// Ex. juste après un passage de niveau : parmi = les nouveaux sons, pour les faire découvrir.
+export function creerQuestion(sons: Son[], precedente?: Son, parmi: Son[] = sons): Question {
+  const cible = choisirCible(parmi, precedente)
   const distracteurs = melanger(sons.filter((s) => s.id !== cible.id)).slice(0, 2)
   return { cible, choix: melanger([cible, ...distracteurs]) }
 }
@@ -63,6 +65,11 @@ export const DEBUT: Progression = { niveau: 1, bonnes: 0 }
 // Les anciens restent → révision naturelle.
 export function sonsDuNiveau(sons: Son[], niveau: number): Son[] {
   return sons.filter((s) => s.manche <= niveau)
+}
+
+// Les sons qui arrivent pile à ce niveau (vide s'il n'y a plus de nouveautés).
+export function nouveauxSons(sons: Son[], niveau: number): Son[] {
+  return sons.filter((s) => s.manche === niveau)
 }
 
 // Une bonne réponse de plus. À la 5e, niveau suivant et compteur remis à 0.

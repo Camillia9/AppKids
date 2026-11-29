@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle,
-  sonsDuNiveau, ajouterBonneReponse, DEBUT, BONNES_PAR_MANCHE,
+  sonsDuNiveau, nouveauxSons, ajouterBonneReponse, DEBUT, BONNES_PAR_MANCHE,
 } from './logique'
 import { sons } from '../data/sons'
 
@@ -26,6 +26,15 @@ describe('creerQuestion', () => {
     expect(ids).toHaveLength(3)
     expect(new Set(ids).size).toBe(3)
     expect(ids).toContain(question.cible.id)
+  })
+
+  it('choisit la bonne réponse parmi les sons demandés', () => {
+    const u = voyelles.find((s) => s.id === 'u')!
+    for (let i = 0; i < 20; i++) {
+      const question = creerQuestion(sonsDuNiveau(voyelles, 2), undefined, [u])
+      expect(question.cible.id).toBe('u')
+      expect(question.choix).toHaveLength(3)
+    }
   })
 
   it('ne repose jamais deux fois de suite le même son', () => {
@@ -73,6 +82,11 @@ describe('manches', () => {
   it('au niveau suivant, ajoute les nouveaux sons AUX anciens', () => {
     const ids = sonsDuNiveau(voyelles, 2).map((s) => s.id)
     expect(ids.sort()).toEqual(['a', 'i', 'o', 'u'])
+  })
+
+  it('trouve les nouveaux sons d’un niveau, et rien quand il n’y en a plus', () => {
+    expect(nouveauxSons(voyelles, 2).map((s) => s.id)).toEqual(['u'])
+    expect(nouveauxSons(voyelles, 50)).toEqual([])
   })
 
   it('a au moins 3 sons en manche 1 pour chaque type (le jeu affiche 3 cartes)', () => {

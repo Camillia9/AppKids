@@ -175,6 +175,7 @@ a { color: inherit; text-decoration: none; }
 .carte-jeu__tuiles { display: flex; align-items: center; gap: 10px; }
 .carte-jeu__signe { font-size: 34px; font-weight: 900; opacity: 0.6; }
 .carte-jeu__nom { padding-left: 6px; font-size: 32px; font-weight: 900; }
+.carte-jeu__jauge { padding-left: 6px; }
 
 /* Une tuile de lettres (aperçu) */
 .tuile {
@@ -226,7 +227,8 @@ a { color: inherit; text-decoration: none; }
 .entete__jauge { flex: 1; max-width: 380px; margin: 0 24px; }
 
 /* ---------- Jauge : badge de niveau + barre vers le niveau suivant ---------- */
-.jauge { display: flex; align-items: center; gap: 12px; color: var(--sable-ombre); }
+/* var(--ile-ombre, …) : la couleur de l'île si on est dans un theme--xxx, sinon le sable */
+.jauge { display: flex; align-items: center; gap: 12px; color: var(--ile-ombre, var(--sable-ombre)); }
 .jauge__niveau {
   flex-shrink: 0;
   display: grid;
@@ -249,7 +251,7 @@ a { color: inherit; text-decoration: none; }
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--sable-ombre);
+  background: var(--ile-ombre, var(--sable-ombre));
   transition: width 0.4s ease-out;
 }
 

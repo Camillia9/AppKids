@@ -2,8 +2,10 @@ import { Link, Navigate, useParams } from 'react-router'
 import { trouverCategorie, type Jeu } from '../data/jeux'
 import Ciel from '../components/Ciel'
 import Icone from '../components/Icone'
+import Jauge from '../components/Jauge'
 import Lettres from '../components/Lettres'
 import Lumi from '../components/Lumi'
+import { chargerProgression } from '../utils/progression'
 
 // Une tuile d'aperçu (ex. « ma »), avec ses lettres colorées.
 function Tuile({ texte }: { texte: string }) {
@@ -34,6 +36,10 @@ function CarteJeu({ jeu }: { jeu: Jeu }) {
         </span>
       </span>
       <span className="carte-jeu__nom">{jeu.nom}</span>
+      {/* la progression sauvegardée de ce jeu (relue à chaque fois qu'on revient sur l'île) */}
+      <span className="carte-jeu__jauge">
+        <Jauge progression={chargerProgression(jeu.id)} />
+      </span>
     </Link>
   )
 }
