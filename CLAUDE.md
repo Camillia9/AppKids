@@ -90,5 +90,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 3. ✅ **Page Carte** puis **page Île Lecture**, fidèles aux maquettes. Composant `Lumi` réutilisable (SVG + bulle + bouton écouter).
 4. ✅ **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
 5. ✅ **Manches** (au passage de niveau : Lumi annonce, la question suivante porte sur le nouveau son, pause plus longue) : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
-6. 🟡 PWA ✅ (à tester sur iPad via l'URL Vercel) ; à faire : README pour les recruteurs (problème, solution, choix, GIF), puis tests avec le petit frère.
+6. ✅ PWA (testée sur iPad, OK). ✅ README recruteurs (captures dans `docs/`, générées avec Chrome headless + progression simulée) ; démo `docs/demo.gif` (convertie avec un script Swift AVFoundation + ImageIO : brew ne peut pas installer ffmpeg sur ce Mac, CLT trop anciens). Puis tests avec le petit frère.
 7. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.
