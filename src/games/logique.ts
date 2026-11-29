@@ -46,3 +46,29 @@ export function estBonneSyllabe(cible: Son, consonne: string, voyelle: string): 
 export function estVoyelle(lettre: string): boolean {
   return 'aeiouyéèêàâîôû'.includes(lettre.toLowerCase())
 }
+
+// --- Manches et progression ---
+
+export const BONNES_PAR_MANCHE = 5
+
+// Où en est l'enfant dans un jeu
+export interface Progression {
+  niveau: number // 1, 2, 3… sans plafond
+  bonnes: number // bonnes réponses dans la manche en cours (0 à 4)
+}
+
+export const DEBUT: Progression = { niveau: 1, bonnes: 0 }
+
+// Les sons qu'on peut poser à ce niveau : ceux des manches déjà atteintes.
+// Les anciens restent → révision naturelle.
+export function sonsDuNiveau(sons: Son[], niveau: number): Son[] {
+  return sons.filter((s) => s.manche <= niveau)
+}
+
+// Une bonne réponse de plus. À la 5e, niveau suivant et compteur remis à 0.
+// (Une erreur ne change rien : il n'y a pas de fonction pour ça, exprès.)
+export function ajouterBonneReponse(p: Progression): Progression {
+  const bonnes = p.bonnes + 1
+  if (bonnes >= BONNES_PAR_MANCHE) return { niveau: p.niveau + 1, bonnes: 0 }
+  return { niveau: p.niveau, bonnes }
+}

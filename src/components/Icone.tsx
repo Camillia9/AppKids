@@ -3,7 +3,7 @@ import type { Icone as IconeCategorie } from '../data/jeux'
 
 // Toutes les icônes de l'app, en SVG « au trait » (pas d'emoji).
 // stroke="currentColor" : l'icône prend la couleur du texte autour d'elle (réglée en CSS).
-export type NomIcone = IconeCategorie | 'ecouter' | 'retour' | 'etoile'
+export type NomIcone = IconeCategorie | 'ecouter' | 'retour' | 'etoile' | 'nouveaute'
 
 const traces: Record<NomIcone, ReactNode> = {
   livre: (
@@ -19,6 +19,7 @@ const traces: Record<NomIcone, ReactNode> = {
     </>
   ),
   retour: <path d="M15 5l-7 7 7 7" />,
+  nouveaute: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" />,
   // l'étoile est pleine (remplie avec la couleur du texte) au lieu d'être au trait
   etoile: <path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="currentColor" stroke="none" />,
 }

@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle } from './logique'
+import {
+  melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle,
+  sonsDuNiveau, ajouterBonneReponse, DEBUT, BONNES_PAR_MANCHE,
+} from './logique'
 import { sons } from '../data/sons'
 
-const voyelles = sons.filter((s) => s.niveau === 'voyelle')
+const voyelles = sons.filter((s) => s.type === 'voyelle')
 
 describe('melanger', () => {
   it('garde exactement les mêmes éléments, sans modifier l’original', () => {
@@ -35,7 +38,7 @@ describe('creerQuestion', () => {
   })
 })
 
-const syllabes = sons.filter((s) => s.niveau === 'syllabe')
+const syllabes = sons.filter((s) => s.type === 'syllabe')
 
 describe('jeu des syllabes', () => {
   it('trouve les consonnes et les voyelles à partir des données', () => {
@@ -50,6 +53,7 @@ describe('jeu des syllabes', () => {
     expect(estBonneSyllabe(ma, 'l', 'a')).toBe(false)
   })
 })
+
 describe('estVoyelle', () => {
   it('reconnaît les voyelles, avec ou sans accent', () => {
     for (const l of ['a', 'e', 'i', 'o', 'u', 'y', 'é']) expect(estVoyelle(l)).toBe(true)
@@ -57,5 +61,49 @@ describe('estVoyelle', () => {
 
   it('refuse les consonnes et les signes', () => {
     for (const l of ['m', 'l', 'r', '+', '=']) expect(estVoyelle(l)).toBe(false)
+  })
+})
+
+describe('manches', () => {
+  it('au niveau 1, ne garde que les sons de la manche 1', () => {
+    const ids = sonsDuNiveau(voyelles, 1).map((s) => s.id)
+    expect(ids.sort()).toEqual(['a', 'i', 'o'])
+  })
+
+  it('au niveau suivant, ajoute les nouveaux sons AUX anciens', () => {
+    const ids = sonsDuNiveau(voyelles, 2).map((s) => s.id)
+    expect(ids.sort()).toEqual(['a', 'i', 'o', 'u'])
+  })
+
+  it('a au moins 3 sons en manche 1 pour chaque type (le jeu affiche 3 cartes)', () => {
+    expect(sonsDuNiveau(voyelles, 1).length).toBeGreaterThanOrEqual(3)
+    expect(sonsDuNiveau(syllabes, 1).length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('le jeu des syllabes commence avec une seule consonne, puis en ajoute', () => {
+    expect(lettresDisponibles(sonsDuNiveau(syllabes, 1)).consonnes).toEqual(['m'])
+    expect(lettresDisponibles(sonsDuNiveau(syllabes, 2)).consonnes.sort()).toEqual(['l', 'm'])
+  })
+})
+
+describe('progression', () => {
+  it('compte les bonnes réponses dans la manche', () => {
+    expect(ajouterBonneReponse(DEBUT)).toEqual({ niveau: 1, bonnes: 1 })
+  })
+
+  it(`passe au niveau suivant à la ${BONNES_PAR_MANCHE}e bonne réponse`, () => {
+    let p = DEBUT
+    for (let i = 0; i < BONNES_PAR_MANCHE; i++) p = ajouterBonneReponse(p)
+    expect(p).toEqual({ niveau: 2, bonnes: 0 })
+  })
+
+  it('continue sans plafond, même quand il n’y a plus de nouveaux sons', () => {
+    expect(ajouterBonneReponse({ niveau: 41, bonnes: 4 })).toEqual({ niveau: 42, bonnes: 0 })
+  })
+
+  it('ne modifie pas la progression reçue (fonction pure)', () => {
+    const p = { niveau: 1, bonnes: 2 }
+    ajouterBonneReponse(p)
+    expect(p).toEqual({ niveau: 1, bonnes: 2 })
   })
 })

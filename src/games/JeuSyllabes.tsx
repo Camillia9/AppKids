@@ -1,15 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sons, audioUrl } from '../data/sons'
-import { choisirCible, lettresDisponibles, estBonneSyllabe } from './logique'
+import { ajouterBonneReponse, choisirCible, estBonneSyllabe, lettresDisponibles, sonsDuNiveau } from './logique'
 import { jouerSon } from '../utils/audio'
+import { useProgression } from '../utils/progression'
 import EnteteJeu from '../components/EnteteJeu'
 import Icone from '../components/Icone'
 import Lumi from '../components/Lumi'
 
 type Etat = 'jeu' | 'gagne' | 'erreur'
 
-export default function JeuSyllabes() {
-  const syllabes = useMemo(() => sons.filter((s) => s.niveau === 'syllabe'), [])
+const toutesLesSyllabes = sons.filter((s) => s.type === 'syllabe')
+
+interface Props {
+  jeuId: string // pour ranger la progression (ex. 'construire')
+}
+
+export default function JeuSyllabes({ jeuId }: Props) {
+  const [progression, setProgression] = useProgression(jeuId)
+
+  // Les syllabes du niveau actuel, et les lettres qui vont avec (déduites des données)
+  const syllabes = useMemo(() => sonsDuNiveau(toutesLesSyllabes, progression.niveau), [progression.niveau])
   const { consonnes, voyelles } = useMemo(() => lettresDisponibles(syllabes), [syllabes])
 
   const [cible, setCible] = useState(() => choisirCible(syllabes))
@@ -22,38 +32,42 @@ export default function JeuSyllabes() {
     jouerSon(audioUrl(cible))
   }, [cible])
 
-  // Vérifie dès que les deux cases sont remplies
-  useEffect(() => {
-    if (!consonne || !voyelle) return
+  // Appelée à chaque lettre touchée, avec le contenu des deux cases APRÈS ce toucher.
+  // Dès que les deux cases sont remplies, on vérifie.
+  const remplir = (c: string | null, v: string | null) => {
+    setConsonne(c)
+    setVoyelle(v)
+    if (!c || !v) return
 
-    if (estBonneSyllabe(cible, consonne, voyelle)) {
+    if (estBonneSyllabe(cible, c, v)) {
       setEtat('gagne')
       setEtoiles((e) => e + 1) // (c'est Lumi qui dit « Bravo ! », voir plus bas)
-      const timer = setTimeout(() => {
-        setCible(choisirCible(syllabes, cible))
+      const suivante = ajouterBonneReponse(progression)
+      setProgression(suivante)
+      setTimeout(() => {
+        // les syllabes du NOUVEAU niveau (au cas où il vient de changer)
+        setCible(choisirCible(sonsDuNiveau(toutesLesSyllabes, suivante.niveau), cible))
         setConsonne(null)
         setVoyelle(null)
         setEtat('jeu')
       }, 1500)
-      return () => clearTimeout(timer)
     } else {
       setEtat('erreur')
-      const timer = setTimeout(() => {
+      setTimeout(() => {
         setConsonne(null)
         setVoyelle(null)
         setEtat('jeu')
         jouerSon(audioUrl(cible)) // on lui refait écouter
       }, 800)
-      return () => clearTimeout(timer)
     }
-  }, [consonne, voyelle, cible, syllabes])
+  }
 
   const bloque = etat !== 'jeu'
   const classeCase = `case ${etat === 'gagne' ? 'case--juste' : ''} ${etat === 'erreur' ? 'case--erreur' : ''}`
 
   return (
     <main className="jeu">
-      <EnteteJeu etoiles={etoiles} />
+      <EnteteJeu etoiles={etoiles} progression={progression} />
 
       {/* Lumi se tait pendant le jeu, et dit « Bravo ! » quand c'est gagné */}
       <div className="jeu__lumi">
@@ -80,14 +94,14 @@ export default function JeuSyllabes() {
       <div className="clavier">
         <div className="rangee">
           {consonnes.map((l) => (
-            <button key={l} className="lettre" disabled={bloque} onClick={() => setConsonne(l)}>
+            <button key={l} className="lettre" disabled={bloque} onClick={() => remplir(l, voyelle)}>
               {l}
             </button>
           ))}
         </div>
         <div className="rangee">
           {voyelles.map((l) => (
-            <button key={l} className="lettre lettre--voyelle" disabled={bloque} onClick={() => setVoyelle(l)}>
+            <button key={l} className="lettre lettre--voyelle" disabled={bloque} onClick={() => remplir(consonne, l)}>
               {l}
             </button>
           ))}

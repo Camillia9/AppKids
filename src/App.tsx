@@ -11,9 +11,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Carte />} />
         <Route path="/:categorieId" element={<Ile />} />
-        <Route path="/lecture/sons" element={<JeuDesSons niveau="voyelle" />} />
-        <Route path="/lecture/syllabes" element={<JeuDesSons niveau="syllabe" />} />
-        <Route path="/lecture/construire" element={<JeuSyllabes />} />
+        <Route path="/lecture/sons" element={<JeuDesSons jeuId="sons" type="voyelle" />} />
+        <Route path="/lecture/syllabes" element={<JeuDesSons jeuId="syllabes" type="syllabe" />} />
+        <Route path="/lecture/construire" element={<JeuSyllabes jeuId="construire" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

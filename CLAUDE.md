@@ -34,13 +34,15 @@ src/
 ├── App.tsx               table des routes (React Router, BrowserRouter déclaratif)
 ├── index.css             styles (utilise les variables de theme.css)
 ├── styles/theme.css      design tokens : couleurs, rayons, police
-├── data/sons.ts          LE CONTENU : voyelles, syllabes (avec lettres), mots (avec emoji)
+├── data/sons.ts          LE CONTENU : sons {id, texte, type, manche, lettres?, emoji?} (type = voyelle/syllabe/mot, ex-« niveau »)
 ├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
 ├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
+├── utils/progression.ts  localStorage « lis-avec-moi:progression » {jeuId: {niveau, bonnes}}, lireSauvegarde (+ tests), useProgression
 ├── components/
 │   ├── Lumi.tsx          mascotte : SVG + bulle + bouton écouter ; parle quand `son` change (message/son optionnels → muette)
 │   ├── Lettres.tsx       texte lettre par lettre, classes consonne/voyelle (via estVoyelle)
-│   ├── EnteteJeu.tsx     en-tête des jeux : retour (..) + compteur d'étoiles (key → animation)
+│   ├── EnteteJeu.tsx     en-tête des jeux : retour (..) + Jauge + compteur d'étoiles (key → animation)
+│   ├── Jauge.tsx         badge niveau + barre bonnes/5 (prop sombre pour fond nuit)
 │   ├── Icone.tsx         icônes SVG au trait (Record<NomIcone, ReactNode>) : livre, ecouter, retour, etoile
 │   └── Ciel.tsx          étoiles décoratives du fond
 ├── pages/
@@ -48,10 +50,11 @@ src/
 │   └── Ile.tsx           /:categorieId  colline + cartes de jeu (CarteJeu, Tuile) ; Lumi dit lumi-<id>.m4a
 └── games/
     ├── logique.ts        fonctions pures : melanger, choisirCible, creerQuestion,
-    │                     lettresDisponibles, estBonneSyllabe, estVoyelle
+    │                     lettresDisponibles, estBonneSyllabe, estVoyelle,
+    │                     Progression, DEBUT, BONNES_PAR_MANCHE, sonsDuNiveau, ajouterBonneReponse
     ├── logique.test.ts   tests Vitest
-    ├── JeuDesSons.tsx    /lecture/sons (voyelles) et /lecture/syllabes : j'entends → je touche la bonne carte
-    └── JeuSyllabes.tsx   /lecture/construire : j'entends « ma » → je choisis consonne puis voyelle
+    ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons et /lecture/syllabes : j'entends → je touche la bonne carte
+    └── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), pas dans un useEffect
 ```
 
 `vercel.json` : rewrite de toutes les URL vers `index.html` (sinon 404 en rechargeant `/lecture`).
@@ -82,6 +85,6 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 2. ✅ **Navigation avec React Router** : Carte (`/`) → Île (`/lecture`) → Jeu (`/lecture/sons`, `/lecture/syllabes`, `/lecture/construire`). Un catalogue `data/jeux.ts` (catégories : id, nom, couleur, icône, liste de jeux). Garder le déblocage audio au premier toucher.
 3. ✅ **Page Carte** puis **page Île Lecture**, fidèles aux maquettes. Composant `Lumi` réutilisable (SVG + bulle + bouton écouter).
 4. ✅ **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
-5. **Manches** : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
+5. 🟡 (5a ✅ données/logique/sauvegarde/jauge dans les jeux ; 5b à faire : badge + jauge sur les cartes de l'île, Lumi annonce le nouveau son) **Manches** : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
 6. Ensuite : PWA (`vite-plugin-pwa`, icône, plein écran, hors-ligne), README pour les recruteurs (problème, solution, choix, GIF), puis tests avec le petit frère.
 7. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.
