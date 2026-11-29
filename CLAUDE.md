@@ -59,6 +59,8 @@ src/
     └── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), pas dans un useEffect
 ```
 
+PWA : `vite-plugin-pwa` dans `vite.config.ts` (manifeste standalone, workbox precache js/css/html/svg/png/woff2/m4a, navigateFallback /index.html, autoUpdate). Icônes Lumi dans `public/` (apple-touch-icon 180, pwa-192/512, maskable-512). Police : seulement `@fontsource/nunito/latin-*`. `npm audit` : 4 « moderate » dans workbox-build/glob (build uniquement) — pas de `audit fix --force` (rétrograde le plugin).
+
 `vercel.json` : rewrite de toutes les URL vers `index.html` (sinon 404 en rechargeant `/lecture`).
 
 Couleurs d'île : classe `theme--<couleur>` → variables `--ile` / `--ile-ombre` héritées ; `fond--<couleur>` → fond pâle.
@@ -88,5 +90,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 3. ✅ **Page Carte** puis **page Île Lecture**, fidèles aux maquettes. Composant `Lumi` réutilisable (SVG + bulle + bouton écouter).
 4. ✅ **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
 5. ✅ **Manches** (au passage de niveau : Lumi annonce, la question suivante porte sur le nouveau son, pause plus longue) : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
-6. Ensuite : PWA (`vite-plugin-pwa`, icône, plein écran, hors-ligne), README pour les recruteurs (problème, solution, choix, GIF), puis tests avec le petit frère.
+6. 🟡 PWA ✅ (à tester sur iPad via l'URL Vercel) ; à faire : README pour les recruteurs (problème, solution, choix, GIF), puis tests avec le petit frère.
 7. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.
