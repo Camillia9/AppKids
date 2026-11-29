@@ -1,16 +1,23 @@
-import { useState } from 'react'
-import Accueil from './components/Acceuil'
-import JeuDesSons from './game/JeuDesSons'
-import JeuSyllabes from './game/JeuSyllabes'
-import type { Partie } from './types'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import Carte from './pages/Carte'
+import Ile from './pages/Ile'
+import JeuDesSons from './games/JeuDesSons'
+import JeuSyllabes from './games/JeuSyllabes'
 
+// Chaque URL correspond à un écran.
 function App() {
-  const [partie, setPartie] = useState<Partie | null>(null)
-  const quitter = () => setPartie(null)
-
-  if (partie === null) return <Accueil onJouer={setPartie} />
-  if (partie.jeu === 'sons') return <JeuDesSons niveau={partie.niveau} onQuitter={quitter} />
-  return <JeuSyllabes onQuitter={quitter} />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Carte />} />
+        <Route path="/:categorieId" element={<Ile />} />
+        <Route path="/lecture/sons" element={<JeuDesSons niveau="voyelle" />} />
+        <Route path="/lecture/syllabes" element={<JeuDesSons niveau="syllabe" />} />
+        <Route path="/lecture/construire" element={<JeuSyllabes />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
 }
 
 export default App

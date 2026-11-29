@@ -1,0 +1,40 @@
+:root {
+  /* Fond et texte */
+  --nuit: #1e2a4a;
+  --nuit-clair: #2c3b63;
+  --creme: #f8f4e8;
+  --creme-ombre: #d8d0bc;
+  --encre: #1e2a4a;
+
+  /* Lumi et les récompenses */
+  --soleil: #ffd166;
+  --soleil-ombre: #e0a93a;
+
+  /* Les îles (couleur + ombre du bouton) */
+  --sable: #f4a261;
+  --sable-ombre: #c9773a;
+  --ciel: #8ecae6;
+  --ciel-ombre: #5fa2c2;
+  --herbe: #90be6d;
+  --herbe-ombre: #66934a;
+  --rose: #e5989b;
+  --rose-ombre: #b96c70;
+
+  /* Les lettres */
+  --consonne: #1d4ed8;
+  --voyelle: #c62828;
+
+  /* Bonne / mauvaise réponse */
+  --juste: #95d5b2;
+  --juste-ombre: #52b788;
+  --erreur: #ffadad;
+  --erreur-ombre: #e57373;
+
+  /* Formes */
+  --rayon-s: 16px;
+  --rayon-m: 24px;
+  --rayon-l: 32px;
+
+  /* Police */
+  --police: 'Nunito', system-ui, sans-serif;
+}

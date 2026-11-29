@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { sons, audioUrl } from '../data/sons'
 import { choisirCible, lettresDisponibles, estBonneSyllabe } from './logique'
 import { jouerSon } from '../utils/audio'
 
-interface Props {
-  onQuitter: () => void
-}
-
 type Etat = 'jeu' | 'gagne' | 'erreur'
 
-export default function JeuSyllabes({ onQuitter }: Props) {
+export default function JeuSyllabes() {
   const syllabes = useMemo(() => sons.filter((s) => s.niveau === 'syllabe'), [])
   const { consonnes, voyelles } = useMemo(() => lettresDisponibles(syllabes), [syllabes])
 
@@ -55,8 +52,9 @@ export default function JeuSyllabes({ onQuitter }: Props) {
 
   return (
     <main className="jeu">
-      <header>
-        <button className="btn-retour" onClick={onQuitter}>🏠</button>
+      <header className="entete">
+        {/* ".." + relative="path" : on enlève le dernier morceau de l'URL → /lecture */}
+        <Link to=".." relative="path" className="btn-retour">🏠</Link>
         <span>⭐ {etoiles}</span>
       </header>
 

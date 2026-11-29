@@ -1,18 +1,24 @@
+@import './styles/theme.css';
+
 * { box-sizing: border-box; margin: 0; }
 html, body, #root { height: 100%; }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background: #fff8ec;
-  color: #2d2a32;
+  font-family: var(--police);
+  font-weight: 800;
+  background: var(--nuit);
+  color: var(--creme);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none; /* pas de menu « ouvrir le lien » en appui long sur iPad */
   touch-action: manipulation;
 }
 
 button { font: inherit; color: inherit; border: none; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
 
+/* ---------- Écrans ---------- */
 .accueil, .jeu {
   position: relative;
   height: 100%;
@@ -24,67 +30,79 @@ button { font: inherit; color: inherit; border: none; cursor: pointer; }
   padding: 24px;
 }
 
-.titre { font-size: 64px; }
+.titre { font-size: 64px; font-weight: 900; }
 .niveaux { display: flex; gap: 32px; }
 
 .btn-niveau {
+  display: block;
   font-size: 48px;
   padding: 32px 48px;
-  border-radius: 32px;
-  background: #ffb703;
-  box-shadow: 0 8px 0 #e09e00;
+  border-radius: var(--rayon-l);
+  background: var(--sable);
+  color: var(--encre);
+  box-shadow: 0 10px 0 var(--sable-ombre);
 }
-.btn-niveau:active { transform: translateY(6px); box-shadow: 0 2px 0 #e09e00; }
+.btn-niveau:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--sable-ombre); }
 
-.jeu header {
+/* ---------- En-tête (bouton retour + étoiles) ---------- */
+.entete {
   position: absolute;
   top: 24px; left: 24px; right: 24px;
   display: flex;
   justify-content: space-between;
-  font-size: 40px;
+  align-items: center;
+  font-size: 32px;
 }
-.btn-retour { font-size: 40px; background: none; }
+.btn-retour {
+  display: grid;
+  place-items: center;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--nuit-clair);
+  font-size: 32px;
+}
 
 .btn-ecouter {
   font-size: 72px;
   width: 160px; height: 160px;
   border-radius: 50%;
-  background: #8ecae6;
-  box-shadow: 0 8px 0 #5fa8c9;
+  background: var(--soleil);
+  box-shadow: 0 8px 0 var(--soleil-ombre);
 }
+.btn-ecouter:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--soleil-ombre); }
 
+/* ---------- Jeu des sons ---------- */
 .choix { display: flex; gap: 32px; }
 
 .carte {
   font-size: 72px;
+  font-weight: 900;
   width: 180px; height: 180px;
-  border-radius: 32px;
-  background: white;
-  box-shadow: 0 8px 0 #ddd;
+  border-radius: var(--rayon-l);
+  background: var(--creme);
+  color: var(--encre);
+  box-shadow: 0 8px 0 var(--creme-ombre);
   transition: background 0.2s;
 }
-.carte--juste { background: #95d5b2; box-shadow: 0 8px 0 #52b788; }
-.carte--erreur { background: #ffadad; animation: secouer 0.4s; }
+.carte--juste { background: var(--juste); box-shadow: 0 8px 0 var(--juste-ombre); }
+.carte--erreur { background: var(--erreur); box-shadow: 0 8px 0 var(--erreur-ombre); animation: secouer 0.4s; }
 
-.bravo { position: absolute; bottom: 48px; font-size: 48px; }
+.bravo { position: absolute; bottom: 48px; font-size: 48px; font-weight: 900; color: var(--soleil); }
 
-@keyframes secouer {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-12px); }
-  75% { transform: translateX(12px); }
-}
-
+/* ---------- Jeu des syllabes ---------- */
 .cases { display: flex; gap: 16px; }
 
 .case {
   width: 160px; height: 160px;
   font-size: 96px;
-  border-radius: 24px;
-  background: white;
-  border: 4px dashed #ccc;
+  font-weight: 900;
+  border-radius: var(--rayon-m);
+  background: var(--creme);
+  color: var(--consonne);
+  border: 4px dashed var(--creme-ombre);
 }
-.case--juste { background: #95d5b2; border: 4px solid #52b788; }
-.case--erreur { background: #ffadad; border: 4px solid #e57373; animation: secouer 0.4s; }
+.case--juste { background: var(--juste); border: 4px solid var(--juste-ombre); }
+.case--erreur { background: var(--erreur); border: 4px solid var(--erreur-ombre); animation: secouer 0.4s; }
 
 .clavier { display: flex; flex-direction: column; gap: 20px; }
 .rangee { display: flex; gap: 20px; justify-content: center; }
@@ -92,12 +110,19 @@ button { font: inherit; color: inherit; border: none; cursor: pointer; }
 .lettre {
   width: 110px; height: 110px;
   font-size: 64px;
-  border-radius: 24px;
-  background: white;
-  box-shadow: 0 6px 0 #ddd;
-  color: #1d5fa8;
+  font-weight: 900;
+  border-radius: var(--rayon-m);
+  background: var(--creme);
+  color: var(--consonne);
+  box-shadow: 0 6px 0 var(--creme-ombre);
 }
-.lettre:active { transform: translateY(4px); box-shadow: 0 2px 0 #ddd; }
+.lettre:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--creme-ombre); }
 .lettre:disabled { opacity: 0.5; }
 
-.lettre--voyelle { color: #d62828; }
+.lettre--voyelle { color: var(--voyelle); }
+
+@keyframes secouer {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-12px); }
+  75% { transform: translateX(12px); }
+}

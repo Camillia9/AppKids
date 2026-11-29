@@ -1,0 +1,77 @@
+# CLAUDE.md — Lis avec moi
+
+Contexte pour Claude Code. À lire au début de chaque session.
+
+## Le projet
+
+App web (PWA) pour iPad qui aide un enfant de 6 ans (le petit frère de Camillia) à apprendre à lire. Il ne sait pas encore lire : **tout passe par le son et l'image**, jamais par des consignes écrites.
+
+Projet perso de Camillia (sortie du common core de l'École 42), destiné à être présenté en entretien d'alternance. Objectif : un projet **propre, front, pas trop long**, qu'elle comprend et sait expliquer.
+
+## Comment travailler avec Camillia
+
+- **Réponds en français.**
+- Elle débute en TypeScript et React (elle a fait du React sans TS sur ft_transcendence). **Explique chaque changement** : quoi, pourquoi, quelle notion. Elle doit pouvoir le raconter en entretien.
+- Avance **par petites étapes**, une à la fois. Après chaque étape : lancer `npm test`, vérifier dans `npm run dev`, puis proposer le commit.
+- Messages de commit en français.
+- Tenir **`GUIDE.md`** à jour (guide du code écrit pour elle) quand un fichier ou une notion importante change.
+- Pas de sur-ingénierie : pas de back-end, pas de librairie inutile.
+
+## Stack
+
+- Vite + React + TypeScript (strict, `verbatimModuleSyntax` → `import type` obligatoire pour les types)
+- Vitest pour les tests de la logique
+- Oxlint
+- Déploiement automatique sur Vercel à chaque `git push` sur `main` (repo GitHub `Camillia9/AppKids`)
+- Sons générés sur Mac : `say -v Thomas "<texte>" -o /tmp/x.aiff && afconvert -f m4af -d aac /tmp/x.aiff public/sounds/<id>.m4a`
+  - Noms de fichiers sans accents. Si la voix prononce mal, lui faire lire un mot qui contient le son (ex. « et » pour « é »).
+
+## Architecture actuelle
+
+```
+src/
+├── main.tsx              point d'entrée (+ police Nunito, déblocage audio au 1er toucher)
+├── App.tsx               table des routes (React Router, BrowserRouter déclaratif)
+├── index.css             styles (utilise les variables de theme.css)
+├── styles/theme.css      design tokens : couleurs, rayons, police
+├── data/sons.ts          LE CONTENU : voyelles, syllabes (avec lettres), mots (avec emoji)
+├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux) (+ jeux.test.ts)
+├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
+├── pages/
+│   ├── Carte.tsx         /            une île par catégorie
+│   └── Ile.tsx           /:categorieId  les jeux d'une île (lit le catalogue)
+└── games/
+    ├── logique.ts        fonctions pures : melanger, choisirCible, creerQuestion,
+    │                     lettresDisponibles, estBonneSyllabe
+    ├── logique.test.ts   tests Vitest
+    ├── JeuDesSons.tsx    /lecture/sons (voyelles) et /lecture/syllabes : j'entends → je touche la bonne carte
+    └── JeuSyllabes.tsx   /lecture/construire : j'entends « ma » → je choisis consonne puis voyelle
+```
+
+`vercel.json` : rewrite de toutes les URL vers `index.html` (sinon 404 en rechargeant `/lecture`).
+
+Principe : **données / logique / affichage** séparés. Le contenu vient des données (ajouter un son = ajouter une ligne ; les lettres du jeu des syllabes sont déduites des données).
+
+## Décisions de conception (à respecter)
+
+- **Direction visuelle « C · Carte d'aventure »** : fond bleu nuit, les catégories sont des îles sur une carte reliées par un chemin en pointillés. Maquettes : https://claude.ai/artifact/2USHkUHBbTXdxwtLuq58w5 (artboards « C · Carte d'aventure » et « C · Île Lecture »).
+- **Mascotte : Lumi**, une petite étoile jaune (#FFD166) avec un visage. Elle « parle » via une bulle avec un bouton 🔊.
+- Police **Nunito** (700/800/900) installée via `@fontsource/nunito` (fonctionne hors-ligne).
+- Couleurs : voir `styles/theme.css`. Îles : Lecture = sable, Écriture = ciel, Logique = herbe, Dessin = rose.
+- **Consonnes en bleu, voyelles en rouge** partout.
+- Icônes en SVG inline (pas d'emoji dans l'interface finale).
+- Toucher plutôt que glisser-déposer (enfant de 6 ans).
+- Gros boutons (≥ 60 px), pas de survol, zoom et sélection désactivés.
+- **Progression sans fin** (pas de « 3/3 étoiles = fini ») : sur chaque jeu, un badge de niveau (1, 2, 3… sans plafond) + une jauge vers la prochaine nouveauté.
+- **Manches** : 5 bonnes réponses **dans la manche** (une erreur ne remet PAS le compteur à zéro) → niveau suivant, de nouveaux sons/lettres s'ajoutent **aux anciens** (révision naturelle).
+- Ne pas montrer de catégories vides (« bientôt disponible ») : mieux vaut 2 catégories remplies.
+
+## Feuille de route
+
+1. ✅ (à vérifier) **Thème** : police Nunito + variables CSS dans `styles/theme.css`, `index.css` réécrit avec `var(--…)`.
+2. ✅ **Navigation avec React Router** : Carte (`/`) → Île (`/lecture`) → Jeu (`/lecture/sons`, `/lecture/syllabes`, `/lecture/construire`). Un catalogue `data/jeux.ts` (catégories : id, nom, couleur, icône, liste de jeux). Garder le déblocage audio au premier toucher.
+3. **Page Carte** puis **page Île Lecture**, fidèles aux maquettes. Composant `Lumi` réutilisable (SVG + bulle + bouton écouter).
+4. **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
+5. **Manches** : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
+6. Ensuite : PWA (`vite-plugin-pwa`, icône, plein écran, hors-ligne), README pour les recruteurs (problème, solution, choix, GIF), puis tests avec le petit frère.
+7. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.
