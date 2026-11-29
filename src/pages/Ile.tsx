@@ -1,19 +1,15 @@
 import { Link, Navigate, useParams } from 'react-router'
 import { trouverCategorie, type Jeu } from '../data/jeux'
-import { estVoyelle } from '../games/logique'
 import Ciel from '../components/Ciel'
 import Icone from '../components/Icone'
+import Lettres from '../components/Lettres'
 import Lumi from '../components/Lumi'
 
-// Une tuile d'aperçu (ex. « ma ») : chaque lettre a sa couleur, consonne bleue / voyelle rouge.
+// Une tuile d'aperçu (ex. « ma »), avec ses lettres colorées.
 function Tuile({ texte }: { texte: string }) {
   return (
     <span className="tuile">
-      {[...texte].map((lettre, i) => (
-        <span key={i} className={estVoyelle(lettre) ? 'voyelle' : 'consonne'}>
-          {lettre}
-        </span>
-      ))}
+      <Lettres texte={texte} />
     </span>
   )
 }

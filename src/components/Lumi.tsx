@@ -3,18 +3,20 @@ import { jouerSon } from '../utils/audio'
 import Icone from './Icone'
 
 interface Props {
-  message: string // écrit dans la bulle (pour les adultes) …
-  son: string     // … et dit à voix haute : /sounds/<son>.m4a (pour l'enfant)
+  message?: string // écrit dans la bulle (pour les adultes) …
+  son?: string     // … et dit à voix haute : /sounds/<son>.m4a (pour l'enfant)
   taille?: number
 }
 
 // Lumi, la mascotte : une étoile qui parle.
-// Elle dit son message en arrivant, et le bouton de la bulle le fait répéter.
+// Elle dit son message dès qu'il change (en arrivant sur la page, ou quand on gagne),
+// et le bouton de la bulle le fait répéter.
+// Sans message ni son, elle est là mais se tait (pas de bulle).
 export default function Lumi({ message, son, taille = 150 }: Props) {
-  const url = `/sounds/${son}.m4a`
+  const url = son ? `/sounds/${son}.m4a` : null
 
   useEffect(() => {
-    jouerSon(url)
+    if (url) jouerSon(url)
   }, [url])
 
   return (
@@ -35,12 +37,16 @@ export default function Lumi({ message, son, taille = 150 }: Props) {
         <circle cx="130" cy="118" r="7" fill="#F49A6E" opacity="0.8" />
       </svg>
 
-      <div className="bulle">
-        <button className="bulle__ecouter" aria-label="Écouter Lumi" onClick={() => jouerSon(url)}>
-          <Icone nom="ecouter" taille={26} />
-        </button>
-        <span>{message}</span>
-      </div>
+      {message && (
+        <div className="bulle">
+          {url && (
+            <button className="bulle__ecouter" aria-label="Écouter Lumi" onClick={() => jouerSon(url)}>
+              <Icone nom="ecouter" taille={26} />
+            </button>
+          )}
+          <span>{message}</span>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
 import { sons, audioUrl } from '../data/sons'
 import { choisirCible, lettresDisponibles, estBonneSyllabe } from './logique'
 import { jouerSon } from '../utils/audio'
+import EnteteJeu from '../components/EnteteJeu'
+import Icone from '../components/Icone'
+import Lumi from '../components/Lumi'
 
 type Etat = 'jeu' | 'gagne' | 'erreur'
 
@@ -26,8 +28,7 @@ export default function JeuSyllabes() {
 
     if (estBonneSyllabe(cible, consonne, voyelle)) {
       setEtat('gagne')
-      setEtoiles((e) => e + 1)
-      jouerSon(audioUrl(cible))
+      setEtoiles((e) => e + 1) // (c'est Lumi qui dit « Bravo ! », voir plus bas)
       const timer = setTimeout(() => {
         setCible(choisirCible(syllabes, cible))
         setConsonne(null)
@@ -52,13 +53,20 @@ export default function JeuSyllabes() {
 
   return (
     <main className="jeu">
-      <header className="entete">
-        {/* ".." + relative="path" : on enlève le dernier morceau de l'URL → /lecture */}
-        <Link to=".." relative="path" className="btn-retour">🏠</Link>
-        <span>⭐ {etoiles}</span>
-      </header>
+      <EnteteJeu etoiles={etoiles} />
 
-      <button className="btn-ecouter" onClick={() => jouerSon(audioUrl(cible))}>🔊</button>
+      {/* Lumi se tait pendant le jeu, et dit « Bravo ! » quand c'est gagné */}
+      <div className="jeu__lumi">
+        <Lumi
+          taille={110}
+          message={etat === 'gagne' ? 'Bravo !' : undefined}
+          son={etat === 'gagne' ? 'lumi-bravo' : undefined}
+        />
+      </div>
+
+      <button className="btn-ecouter" aria-label="Réécouter le son" onClick={() => jouerSon(audioUrl(cible))}>
+        <Icone nom="ecouter" taille={80} />
+      </button>
 
       <div className="cases">
         <button className={classeCase} onClick={() => !bloque && setConsonne(null)}>

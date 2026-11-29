@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
 import { sons, audioUrl, type Niveau, type Son } from '../data/sons'
 import { creerQuestion } from './logique'
 import { jouerSon } from '../utils/audio'
+import EnteteJeu from '../components/EnteteJeu'
+import Icone from '../components/Icone'
+import Lettres from '../components/Lettres'
+import Lumi from '../components/Lumi'
 
 interface Props {
   niveau: Niveau
@@ -46,25 +49,28 @@ export default function JeuDesSons({ niveau }: Props) {
 
   return (
     <main className="jeu">
-      <header className="entete">
-        {/* ".." + relative="path" : on enlève le dernier morceau de l'URL → /lecture */}
-        <Link to=".." relative="path" className="btn-retour">🏠</Link>
-        <span>⭐ {etoiles}</span>
-      </header>
+      <EnteteJeu etoiles={etoiles} />
 
-      <button className="btn-ecouter" onClick={() => jouerSon(audioUrl(question.cible))}>
-        🔊
+      {/* Lumi se tait pendant le jeu, et dit « Bravo ! » quand c'est gagné */}
+      <div className="jeu__lumi">
+        <Lumi
+          taille={110}
+          message={gagne ? 'Bravo !' : undefined}
+          son={gagne ? 'lumi-bravo' : undefined}
+        />
+      </div>
+
+      <button className="btn-ecouter" aria-label="Réécouter le son" onClick={() => jouerSon(audioUrl(question.cible))}>
+        <Icone nom="ecouter" taille={80} />
       </button>
 
       <div className="choix">
         {question.choix.map((son) => (
           <button key={son.id} className={classe(son)} onClick={() => repondre(son)}>
-            {son.texte}
+            <Lettres texte={son.texte} />
           </button>
         ))}
       </div>
-
-      {gagne && <p className="bravo">Bravo ! 🎉</p>}
     </main>
   )
 }

@@ -38,8 +38,10 @@ src/
 ├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
 ├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
 ├── components/
-│   ├── Lumi.tsx          mascotte : SVG + bulle + bouton écouter, parle à l'arrivée (props message, son)
-│   ├── Icone.tsx         icônes SVG au trait (Record<NomIcone, ReactNode>)
+│   ├── Lumi.tsx          mascotte : SVG + bulle + bouton écouter ; parle quand `son` change (message/son optionnels → muette)
+│   ├── Lettres.tsx       texte lettre par lettre, classes consonne/voyelle (via estVoyelle)
+│   ├── EnteteJeu.tsx     en-tête des jeux : retour (..) + compteur d'étoiles (key → animation)
+│   ├── Icone.tsx         icônes SVG au trait (Record<NomIcone, ReactNode>) : livre, ecouter, retour, etoile
 │   └── Ciel.tsx          étoiles décoratives du fond
 ├── pages/
 │   ├── Carte.tsx         /            îles posées en % (emplacements de la maquette) + chemin SVG
@@ -79,7 +81,7 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 1. ✅ (à vérifier) **Thème** : police Nunito + variables CSS dans `styles/theme.css`, `index.css` réécrit avec `var(--…)`.
 2. ✅ **Navigation avec React Router** : Carte (`/`) → Île (`/lecture`) → Jeu (`/lecture/sons`, `/lecture/syllabes`, `/lecture/construire`). Un catalogue `data/jeux.ts` (catégories : id, nom, couleur, icône, liste de jeux). Garder le déblocage audio au premier toucher.
 3. ✅ **Page Carte** puis **page Île Lecture**, fidèles aux maquettes. Composant `Lumi` réutilisable (SVG + bulle + bouton écouter).
-4. **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
+4. ✅ **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
 5. **Manches** : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
 6. Ensuite : PWA (`vite-plugin-pwa`, icône, plein écran, hors-ligne), README pour les recruteurs (problème, solution, choix, GIF), puis tests avec le petit frère.
 7. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.
