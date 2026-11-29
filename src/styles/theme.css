@@ -20,6 +20,12 @@
   --rose: #e5989b;
   --rose-ombre: #b96c70;
 
+  /* Fonds pâles (derrière les aperçus des jeux) */
+  --sable-pale: #fbe9d9;
+  --ciel-pale: #e3f1f8;
+  --herbe-pale: #eaf3e2;
+  --rose-pale: #f6e6f0;
+
   /* Les lettres */
   --consonne: #1d4ed8;
   --voyelle: #c62828;

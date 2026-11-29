@@ -5,8 +5,11 @@ export type Couleur = 'sable' | 'ciel' | 'herbe' | 'rose' // noms des variables 
 export type Icone = 'livre'
 
 export interface Jeu {
-  id: string     // morceau d'URL : /lecture/<id>
-  apercu: string // exemple affiché sur le bouton (l'enfant ne lit pas encore les consignes)
+  id: string        // morceau d'URL : /lecture/<id>
+  nom: string
+  apercu: string[]  // les tuiles d'exemple sur la carte du jeu (l'enfant ne lit pas encore
+                    // les consignes) ; '+' et '=' sont des signes, pas des tuiles
+  fond: Couleur     // couleur pâle derrière l'aperçu
 }
 
 export interface Categorie {
@@ -24,9 +27,9 @@ export const categories: Categorie[] = [
     couleur: 'sable',
     icone: 'livre',
     jeux: [
-      { id: 'sons', apercu: 'a i o' },
-      { id: 'syllabes', apercu: 'la mi ro' },
-      { id: 'construire', apercu: 'm + a' },
+      { id: 'sons', nom: 'Les sons', apercu: ['a', 'i', 'o'], fond: 'ciel' },
+      { id: 'syllabes', nom: 'Les syllabes', apercu: ['la', 'mi', 'ro'], fond: 'herbe' },
+      { id: 'construire', nom: 'Construis', apercu: ['m', '+', 'a', '=', 'ma'], fond: 'rose' },
     ],
   },
 ]

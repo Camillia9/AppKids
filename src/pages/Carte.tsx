@@ -39,7 +39,7 @@ export default function Carte() {
   }))
 
   return (
-    <main className="page-carte">
+    <main className="page page-carte">
       <Ciel />
 
       <svg
@@ -61,7 +61,7 @@ export default function Carte() {
         <Link
           key={categorie.id}
           to={`/${categorie.id}`}
-          className={`ile ile--${categorie.couleur}`}
+          className={`ile theme--${categorie.couleur}`}
           style={{ left: `${(x / LARGEUR) * 100}%`, top: `${(y / HAUTEUR) * 100}%` }}
         >
           <Icone nom={categorie.icone} taille={56} />

@@ -42,3 +42,7 @@ export function lettresDisponibles(syllabes: Son[]) {
 export function estBonneSyllabe(cible: Son, consonne: string, voyelle: string): boolean {
   return cible.lettres?.[0] === consonne && cible.lettres?.[1] === voyelle
 }
+// Pour colorier les lettres : voyelles en rouge, consonnes en bleu.
+export function estVoyelle(lettre: string): boolean {
+  return 'aeiouyéèêàâîôû'.includes(lettre.toLowerCase())
+}

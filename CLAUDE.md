@@ -35,7 +35,7 @@ src/
 ├── index.css             styles (utilise les variables de theme.css)
 ├── styles/theme.css      design tokens : couleurs, rayons, police
 ├── data/sons.ts          LE CONTENU : voyelles, syllabes (avec lettres), mots (avec emoji)
-├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux) (+ jeux.test.ts)
+├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
 ├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
 ├── components/
 │   ├── Lumi.tsx          mascotte : SVG + bulle + bouton écouter, parle à l'arrivée (props message, son)
@@ -43,16 +43,18 @@ src/
 │   └── Ciel.tsx          étoiles décoratives du fond
 ├── pages/
 │   ├── Carte.tsx         /            îles posées en % (emplacements de la maquette) + chemin SVG
-│   └── Ile.tsx           /:categorieId  les jeux d'une île (lit le catalogue)
+│   └── Ile.tsx           /:categorieId  colline + cartes de jeu (CarteJeu, Tuile) ; Lumi dit lumi-<id>.m4a
 └── games/
     ├── logique.ts        fonctions pures : melanger, choisirCible, creerQuestion,
-    │                     lettresDisponibles, estBonneSyllabe
+    │                     lettresDisponibles, estBonneSyllabe, estVoyelle
     ├── logique.test.ts   tests Vitest
     ├── JeuDesSons.tsx    /lecture/sons (voyelles) et /lecture/syllabes : j'entends → je touche la bonne carte
     └── JeuSyllabes.tsx   /lecture/construire : j'entends « ma » → je choisis consonne puis voyelle
 ```
 
 `vercel.json` : rewrite de toutes les URL vers `index.html` (sinon 404 en rechargeant `/lecture`).
+
+Couleurs d'île : classe `theme--<couleur>` → variables `--ile` / `--ile-ombre` héritées ; `fond--<couleur>` → fond pâle.
 
 ⚠️ Classes CSS globales : vérifier qu'un nom n'existe pas déjà (`.carte` = carte-réponse des jeux, la page s'appelle `.page-carte`).
 
@@ -76,7 +78,7 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 
 1. ✅ (à vérifier) **Thème** : police Nunito + variables CSS dans `styles/theme.css`, `index.css` réécrit avec `var(--…)`.
 2. ✅ **Navigation avec React Router** : Carte (`/`) → Île (`/lecture`) → Jeu (`/lecture/sons`, `/lecture/syllabes`, `/lecture/construire`). Un catalogue `data/jeux.ts` (catégories : id, nom, couleur, icône, liste de jeux). Garder le déblocage audio au premier toucher.
-3. 🟡 (Carte ✅, Île à faire) **Page Carte** puis **page Île Lecture**, fidèles aux maquettes. Composant `Lumi` réutilisable (SVG + bulle + bouton écouter).
+3. ✅ **Page Carte** puis **page Île Lecture**, fidèles aux maquettes. Composant `Lumi` réutilisable (SVG + bulle + bouton écouter).
 4. **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
 5. **Manches** : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
 6. Ensuite : PWA (`vite-plugin-pwa`, icône, plein écran, hors-ligne), README pour les recruteurs (problème, solution, choix, GIF), puis tests avec le petit frère.

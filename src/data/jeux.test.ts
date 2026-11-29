@@ -24,4 +24,8 @@ describe('catalogue des jeux', () => {
   it("ne montre pas d'île vide", () => {
     for (const c of categories) expect(c.jeux.length).toBeGreaterThan(0)
   })
+
+  it('a un aperçu pour chaque jeu', () => {
+    for (const c of categories) for (const j of c.jeux) expect(j.apercu.length).toBeGreaterThan(0)
+  })
 })

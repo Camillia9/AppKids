@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { melanger, creerQuestion, lettresDisponibles, estBonneSyllabe } from './logique'
+import { melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle } from './logique'
 import { sons } from '../data/sons'
 
 const voyelles = sons.filter((s) => s.niveau === 'voyelle')
@@ -48,5 +48,14 @@ describe('jeu des syllabes', () => {
     const ma = syllabes.find((s) => s.id === 'ma')!
     expect(estBonneSyllabe(ma, 'm', 'a')).toBe(true)
     expect(estBonneSyllabe(ma, 'l', 'a')).toBe(false)
+  })
+})
+describe('estVoyelle', () => {
+  it('reconnaît les voyelles, avec ou sans accent', () => {
+    for (const l of ['a', 'e', 'i', 'o', 'u', 'y', 'é']) expect(estVoyelle(l)).toBe(true)
+  })
+
+  it('refuse les consonnes et les signes', () => {
+    for (const l of ['m', 'l', 'r', '+', '=']) expect(estVoyelle(l)).toBe(false)
   })
 })

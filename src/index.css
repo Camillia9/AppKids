@@ -18,8 +18,32 @@ body {
 button { font: inherit; color: inherit; border: none; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 
+/* ---------- Couleurs d'une île (viennent du catalogue, champ "couleur") ---------- */
+/* theme--xxx range la couleur dans deux variables, --ile et --ile-ombre.
+   Tout ce qui est à l'intérieur (île, colline, cartes…) n'a plus qu'à utiliser var(--ile). */
+.theme--sable { --ile: var(--sable); --ile-ombre: var(--sable-ombre); }
+.theme--ciel  { --ile: var(--ciel);  --ile-ombre: var(--ciel-ombre); }
+.theme--herbe { --ile: var(--herbe); --ile-ombre: var(--herbe-ombre); }
+.theme--rose  { --ile: var(--rose);  --ile-ombre: var(--rose-ombre); }
+
+.fond--sable { background: var(--sable-pale); }
+.fond--ciel  { background: var(--ciel-pale); }
+.fond--herbe { background: var(--herbe-pale); }
+.fond--rose  { background: var(--rose-pale); }
+
 /* ---------- Écrans ---------- */
-.accueil, .jeu {
+/* .page : mise en page commune à la Carte et aux Îles */
+.page {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 36px 48px;
+}
+
+.jeu {
   position: relative;
   height: 100%;
   display: flex;
@@ -29,20 +53,6 @@ a { color: inherit; text-decoration: none; }
   gap: 48px;
   padding: 24px;
 }
-
-.titre { font-size: 64px; font-weight: 900; }
-.niveaux { display: flex; gap: 32px; }
-
-.btn-niveau {
-  display: block;
-  font-size: 48px;
-  padding: 32px 48px;
-  border-radius: var(--rayon-l);
-  background: var(--sable);
-  color: var(--encre);
-  box-shadow: 0 10px 0 var(--sable-ombre);
-}
-.btn-niveau:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--sable-ombre); }
 
 /* ---------- Décor : ciel étoilé ---------- */
 .ciel { position: absolute; inset: 0; pointer-events: none; }
@@ -71,15 +81,6 @@ a { color: inherit; text-decoration: none; }
 .bulle__ecouter:active { transform: scale(0.92); }
 
 /* ---------- Page Carte ---------- */
-.page-carte {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-  padding: 36px 48px;
-}
 .page-carte__chemin {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
@@ -109,16 +110,89 @@ a { color: inherit; text-decoration: none; }
   gap: 8px;
   border-radius: 48% 52% 44% 56% / 56% 46% 54% 44%;
   color: var(--encre);
+  background: var(--ile);
+  box-shadow: 0 10px 0 var(--ile-ombre);
 }
-.ile:active { transform: translate(-50%, -50%) translateY(8px); }
+.ile:active { transform: translate(-50%, -50%) translateY(8px); box-shadow: none; }
 .ile__nom { font-size: 32px; font-weight: 900; }
 
-/* La couleur de chaque île vient du catalogue (champ "couleur") */
-.ile--sable { background: var(--sable); box-shadow: 0 10px 0 var(--sable-ombre), 0 0 0 12px rgba(255, 209, 102, 0.35); }
-.ile--ciel  { background: var(--ciel);  box-shadow: 0 10px 0 var(--ciel-ombre); }
-.ile--herbe { background: var(--herbe); box-shadow: 0 10px 0 var(--herbe-ombre); }
-.ile--rose  { background: var(--rose);  box-shadow: 0 10px 0 var(--rose-ombre); }
-.ile:active { box-shadow: none; }
+
+/* ---------- Page Île ---------- */
+.page-ile { padding-bottom: 80px; }
+
+/* la grande colline de sable (ou d'herbe…) derrière les jeux */
+.page-ile__colline {
+  position: absolute;
+  left: -80px; right: -80px;
+  top: 37%; bottom: -200px;
+  border-radius: 50% 50% 0 0 / 140px 166px 0 0;
+  background: var(--ile);
+  box-shadow: inset 0 14px 0 rgb(255 255 255 / 0.2);
+}
+
+.page-ile__entete { position: relative; display: flex; align-items: center; gap: 18px; height: 64px; }
+.page-ile__titre { display: flex; align-items: center; gap: 12px; font-size: 38px; font-weight: 900; }
+.page-ile__titre svg { color: var(--ile); }
+
+/* auto-fit : 3 colonnes en paysage, et ça passe à la ligne tout seul si l'écran est plus étroit */
+.page-ile__jeux {
+  position: relative;
+  margin-top: auto; /* pousse les cartes vers le bas, sur la colline */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+/* Une carte de jeu */
+.carte-jeu {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border-radius: var(--rayon-l);
+  background: var(--creme);
+  color: var(--encre);
+  box-shadow: 0 10px 0 var(--ile-ombre);
+}
+.carte-jeu:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--ile-ombre); }
+
+.carte-jeu__apercu {
+  height: 200px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.carte-jeu__son {
+  display: grid;
+  place-items: center;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--soleil);
+}
+.carte-jeu__tuiles { display: flex; align-items: center; gap: 10px; }
+.carte-jeu__signe { font-size: 34px; font-weight: 900; opacity: 0.6; }
+.carte-jeu__nom { padding-left: 6px; font-size: 32px; font-weight: 900; }
+
+/* Une tuile de lettres (aperçu) */
+.tuile {
+  min-width: 60px; height: 66px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rayon-s);
+  background: #fff;
+  box-shadow: 0 5px 0 rgb(0 0 0 / 0.1);
+  font-size: 40px;
+  font-weight: 900;
+}
+
+/* Consonnes en bleu, voyelles en rouge, partout */
+.consonne { color: var(--consonne); }
+.voyelle { color: var(--voyelle); }
 
 /* ---------- En-tête (bouton retour + étoiles) ---------- */
 .entete {
