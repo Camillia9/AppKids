@@ -1,6 +1,6 @@
 # Lis avec moi
 
-Une application web pour iPad qui aide un enfant de 6 ans à **apprendre à lire**, en passant uniquement par **le son et l'image**.
+Une application web pour iPad qui aide un enfant de 6 ans à **apprendre à lire** (et à compter), en passant uniquement par **le son et l'image**.
 
 **[▶ Essayer l'application](https://kidsapp-ebon.vercel.app)** · s'installe sur iPad comme une vraie app, et fonctionne hors-ligne
 
@@ -9,7 +9,7 @@ Une application web pour iPad qui aide un enfant de 6 ans à **apprendre à lire
 </p>
 
 <p>
-  <img src="docs/carte.png" width="49%" alt="La carte d'aventure : Lumi demande « Où partons-nous ? » au-dessus de l'île Lecture">
+  <img src="docs/carte.png" width="49%" alt="La carte d'aventure : Lumi demande « Où partons-nous ? », les îles Lecture et Logique reliées par un chemin">
   <img src="docs/ile.png" width="49%" alt="L'île Lecture : quatre jeux avec leur niveau et leur jauge de progression">
 </p>
 <p>
@@ -31,12 +31,16 @@ Mon petit frère a 6 ans et commence à apprendre à lire. Les applications exis
 
 Une app sans aucune consigne écrite. **Tout passe par le son** : l'enfant écoute, puis touche.
 
-| Jeu | Principe |
-|---|---|
-| **Les sons** | J'entends « o », je touche la bonne carte parmi trois. |
-| **Les syllabes** | J'entends « mi », je touche « mi » parmi trois. |
-| **Construis** | J'entends « ma », je choisis la consonne **m** puis la voyelle **a**. |
-| **Les mots** | J'entends « moto », je touche la bonne image ; le mot est écrit dessous, en couleurs. |
+Les jeux sont rangés sur des **îles**, reliées sur une carte d'aventure.
+
+| Île | Jeu | Principe |
+|---|---|---|
+| Lecture | **Les sons** | J'entends « o », je touche la bonne carte parmi trois. |
+| Lecture | **Les syllabes** | J'entends « mi », je touche « mi » parmi trois. |
+| Lecture | **Construis** | J'entends « ma », je choisis la consonne **m** puis la voyelle **a**. |
+| Lecture | **Les mots** | J'entends « moto », je touche la bonne image ; le mot est écrit dessous, en couleurs. |
+| Logique | **La suite** | 🍎🍌🍎🍌🍎 ? → je touche l'image qui manque. Les motifs se compliquent (AB → ABC → ABCD…), puis le « ? » peut être au milieu. |
+| Logique | **Compter** | « Combien de poissons ? » → je touche le bon nombre, jusqu'à **20**, puis parmi d'autres objets à ne pas compter. Toucher un objet le compte à voix haute. |
 
 **Lumi**, une petite étoile, guide l'enfant à voix haute (« Où partons-nous ? », « Choisis un jeu ! »), le félicite (« Bravo ! ») et lui annonce les nouveaux sons.
 
@@ -65,7 +69,7 @@ Le vrai utilisateur a 6 ans et ne sait pas lire. Chaque décision part de là.
 | **Pas de back-end** | La progression est sauvegardée dans le `localStorage` de l'iPad. Pas de compte, et aucune donnée sur l'enfant ne quitte l'appareil. Les autocollants ne sont même pas sauvegardés : leur nombre se **déduit** des niveaux (un par niveau passé). |
 | **Données / logique / affichage séparés** | Le contenu est une simple liste (`data/sons.ts`) : ajouter un son, c'est ajouter une ligne, et les lettres du jeu « Construis » se déduisent toutes seules des données. Les règles (`games/logique.ts`) sont des fonctions pures, faciles à tester. |
 | **React Router** | Une URL par écran (`/`, `/lecture`, `/lecture/sons`…) : le bouton retour fonctionne, et on peut recharger la page sur un jeu. |
-| **Tests Vitest** | 32 tests sur la logique des jeux, le catalogue, les autocollants et la lecture de la sauvegarde. Le build Vercel échoue si un test casse. |
+| **Tests Vitest** | 53 tests sur la logique des jeux, le catalogue, les autocollants et la lecture de la sauvegarde. Le build Vercel échoue si un test casse. |
 | **CSS avec variables** | Les couleurs sont centralisées dans `styles/theme.css`. Chaque île donne sa couleur à toute sa page grâce à des variables CSS héritées : une nouvelle île n'a pas besoin de nouveau CSS. |
 
 **Stack :** React 19 · TypeScript · Vite · React Router · Vitest · Oxlint · vite-plugin-pwa · déploiement continu sur Vercel
@@ -80,6 +84,7 @@ Quelques problèmes concrets rencontrés, et comment je les ai résolus :
 - **Une réponse comptée deux fois.** Dans le jeu « Construis », la vérification se faisait dans un `useEffect`. En y ajoutant la progression, l'effet se serait relancé et aurait compté la même bonne réponse deux fois. Je l'ai déplacée dans le gestionnaire de clic : ce qui arrive à cause d'un clic se traite dans le clic.
 - **Une page écrasée dans un carré de 180 px.** J'avais nommé la page Carte `.carte`, une classe qui existait déjà pour les cartes-réponses du jeu. En CSS, une classe s'applique partout : il faut vérifier qu'un nom est libre avant de l'utiliser.
 - **Ne jamais faire confiance au stockage.** Ce qui est relu depuis le `localStorage` peut être vide, abîmé ou d'une ancienne version. La lecture est validée (avec un *type guard* TypeScript) et retombe sur le niveau 1 au lieu de planter. Plusieurs tests couvrent ces cas.
+- **Ne pas recopier, extraire.** Pour les jeux de l'île Logique, j'aurais pu recopier un jeu existant. J'ai plutôt extrait ce qui était commun : un hook (`usePartie` : étoiles, progression, pauses, autocollant) et un composant cadre (`CadreJeu` : en-tête, Lumi, bouton écouter), qui reçoit le contenu propre à chaque jeu via `children`. Un nouveau jeu ne contient plus que sa question et ses règles.
 - **Un même mot pour deux idées.** Le champ « niveau » d'un son voulait dire « voyelle / syllabe / mot ». Quand le niveau de progression est arrivé, je l'ai renommé `type` pour éviter toute confusion.
 
 ---
@@ -108,4 +113,4 @@ src/
 ## Et ensuite
 
 - Tester l'app avec mon petit frère, et ajuster ce qui ne marche pas pour lui.
-- Une deuxième île (Logique ou Écriture).
+- De nouveaux jeux sur l'île Logique (l'intrus…), et une île Écriture.

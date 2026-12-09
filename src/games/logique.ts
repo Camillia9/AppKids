@@ -99,3 +99,99 @@ export function dernierAutocollant<T>(collection: T[], nombre: number): T | null
   if (nombre < 1 || nombre > collection.length) return null
   return collection[nombre - 1]
 }
+
+// --- Île Logique : la suite ---
+
+// Les motifs, par palier de difficulté. 'AAB' = 2 fois la même image, puis une autre.
+export const MOTIFS_PAR_PALIER = [
+  ['AB', 'AAB', 'ABB'],
+  ['ABC', 'AABB', 'ABBC'],
+  ['ABCD', 'AABBC', 'ABAC', 'ABCB'],
+]
+
+export interface ReglesSuite {
+  motifs: string[]      // les motifs possibles à ce niveau
+  trouAuMilieu: boolean // le « ? » peut-il être ailleurs qu'à la fin ?
+}
+
+// Niveaux 1 à 3 : un palier chacun. Ensuite (sans fin) : les motifs difficiles,
+// et le « ? » peut être au milieu de la suite.
+export function reglesSuite(niveau: number): ReglesSuite {
+  if (niveau <= MOTIFS_PAR_PALIER.length) return { motifs: MOTIFS_PAR_PALIER[niveau - 1], trouAuMilieu: false }
+  return { motifs: [...MOTIFS_PAR_PALIER[1], ...MOTIFS_PAR_PALIER[2]], trouAuMilieu: true }
+}
+
+export interface QuestionSuite {
+  cases: (string | null)[] // les images affichées ; null = la case « ? »
+  reponse: string          // l'image qui va dans la case « ? »
+  choix: string[]          // 3 images à toucher, dont la réponse
+}
+
+export function creerSuite(motif: string, images: string[], trouAuMilieu = false): QuestionSuite {
+  const lettres = [...new Set(motif)]                         // 'AAB' → ['A', 'B']
+  const tirees = melanger(images).slice(0, lettres.length + 2) // une image par lettre + 2 en trop
+  const imageDe = (lettre: string) => tirees[lettres.indexOf(lettre)]
+
+  // 2 tours de motif minimum (+ un bout au hasard), 11 cases au maximum pour tenir à l'écran
+  const longueur = Math.min(11, motif.length * 2 + 1 + Math.floor(Math.random() * motif.length))
+  const complete = Array.from({ length: longueur }, (_, i) => imageDe(motif[i % motif.length]))
+
+  // Où est le « ? » : à la fin, ou n'importe où après le 1er tour de motif (on a vu le motif en entier)
+  const trou = trouAuMilieu
+    ? motif.length + Math.floor(Math.random() * (longueur - motif.length))
+    : longueur - 1
+  const reponse = complete[trou]
+  const cases = complete.map((image, i) => (i === trou ? null : image))
+
+  // Mauvaises réponses : d'abord les autres images du motif (plus difficile), puis les images en trop
+  // (tirees commence justement par les images du motif)
+  const autres = tirees.filter((t) => t !== reponse).slice(0, 2)
+  return { cases, reponse, choix: melanger([reponse, ...autres]) }
+}
+
+// --- Île Logique : compter ---
+
+export interface ReglesCompter {
+  min: number    // le plus petit nombre à compter
+  max: number    // le plus grand
+  sortes: number // combien de sortes d'objets mélangées (1 = que des 🐟 ; 2 = 🐟 et 🍎…)
+}
+
+// La difficulté monte vite : jusqu'à 20 objets, mélangés avec d'autres à ne pas compter.
+export function reglesCompter(niveau: number): ReglesCompter {
+  if (niveau === 1) return { min: 1, max: 5, sortes: 1 }
+  if (niveau === 2) return { min: 4, max: 10, sortes: 1 }
+  if (niveau === 3) return { min: 3, max: 10, sortes: 2 }
+  if (niveau === 4) return { min: 6, max: 15, sortes: 2 }
+  return { min: 8, max: 20, sortes: 3 }
+}
+
+export interface QuestionCompter {
+  nombre: number   // combien d'objets à compter
+  cible: string    // lesquels (ex. '🐟')
+  objets: string[] // tout ce qui est affiché, mélangé : les cibles + les autres sortes
+  choix: number[]  // 3 nombres à toucher, dont la réponse
+}
+
+const auHasard = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1))
+
+export function creerQuestionCompter(niveau: number, images: string[], precedent?: number): QuestionCompter {
+  const { min, max, sortes } = reglesCompter(niveau)
+
+  let nombre = auHasard(min, max)
+  while (nombre === precedent) nombre = auHasard(min, max) // jamais deux fois le même de suite
+
+  // La sorte à compter, et les autres sortes (2 à 5 objets de chaque) pour brouiller
+  const [cible, ...autresSortes] = melanger(images).slice(0, sortes)
+  const intrus = autresSortes.flatMap((image) => Array<string>(auHasard(2, 5)).fill(image))
+  const objets = melanger([...Array<string>(nombre).fill(cible), ...intrus])
+
+  // Mauvaises réponses : des nombres proches (sinon c'est trop facile)
+  const proches = Array.from({ length: max }, (_, i) => i + 1)
+    .filter((n) => n !== nombre)
+    .sort((a, b) => Math.abs(a - nombre) - Math.abs(b - nombre))
+    .slice(0, 3)
+  const autres = melanger(proches).slice(0, 2)
+
+  return { nombre, cible, objets, choix: melanger([nombre, ...autres]) }
+}

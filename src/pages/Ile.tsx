@@ -19,7 +19,7 @@ function Tuile({ texte }: { texte: string }) {
 
 // Un élément de l'aperçu : un signe (+ =), une image (emoji) ou une tuile de lettres.
 function ElementApercu({ texte }: { texte: string }) {
-  if (texte === '+' || texte === '=') return <span className="carte-jeu__signe">{texte}</span>
+  if (texte === '+' || texte === '=' || texte === '?') return <span className="carte-jeu__signe">{texte}</span>
   if (estEmoji(texte)) return <span className="tuile tuile--image" aria-hidden="true">{texte}</span>
   return <Tuile texte={texte} />
 }

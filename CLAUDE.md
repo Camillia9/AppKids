@@ -44,6 +44,7 @@ src/
 │   ├── Lettres.tsx       texte lettre par lettre, classes consonne/voyelle (via estVoyelle)
 │   ├── EnteteJeu.tsx     en-tête des jeux : retour (..) + Jauge + compteur d'étoiles (key → animation)
 │   ├── Jauge.tsx         badge niveau + barre bonnes/5 (prop sombre pour fond nuit) ; aussi sur les cartes de l'île
+│   ├── CadreJeu.tsx      écran commun des jeux (EnteteJeu + LumiJeu + bouton écouter [+ consigne image] + NouvelAutocollant), contenu via children
 │   ├── LumiJeu.tsx       Lumi des jeux : choisirParole → bravo / nouveau son / autocollant / les deux
 │   ├── NouvelAutocollant.tsx  overlay de l'autocollant gagné (pointer-events none, z-index 10 ; .jeu__lumi au-dessus)
 │   ├── Icone.tsx         icônes SVG au trait (Record<NomIcone, ReactNode>) : livre, ecouter, retour, etoile
@@ -57,11 +58,16 @@ src/
     │                     lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
     │                     Progression, DEBUT, BONNES_PAR_MANCHE, sonsDuNiveau, nouveauxSons,
     │                     ajouterBonneReponse ; creerQuestion(sons, precedente?, parmi?) ;
-    │                     nombreAutocollants (Σ niveau-1), dernierAutocollant
-    ├── logique.test.ts   tests Vitest
+    │                     nombreAutocollants (Σ niveau-1), dernierAutocollant ;
+    │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter
+    ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
+    ├── usePartie.ts      hook commun : progression, étoiles, gagne, erreurId, bonneReponse(questionSuivante), mauvaiseReponse, autocollant
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
     │                     (si le son a un emoji : carte--mot, image au-dessus du mot)
-    └── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), pas dans un useEffect
+    ├── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), mécanique propre + CadreJeu
+    ├── JeuSuite.tsx      /logique/suite : reglesSuite + creerSuite (cases avec null = « ? », au milieu dès le niveau 4)
+    └── JeuCompter.tsx    /logique/compter : reglesCompter (jusqu'à 20, 1 à 3 sortes mélangées) ; « Combien de X ? » (combien-<id>.m4a)
+    │                     + consigne image ; seuls les objets cibles sont comptables (nombre-1..20.m4a)
 ```
 
 PWA : `vite-plugin-pwa` dans `vite.config.ts` (manifeste standalone, workbox precache js/css/html/svg/png/woff2/m4a, navigateFallback /index.html, autoUpdate). Icônes Lumi dans `public/` (apple-touch-icon 180, pwa-192/512, maskable-512). Police : seulement `@fontsource/nunito/latin-*`. `npm audit` : 4 « moderate » dans workbox-build/glob (build uniquement) — pas de `audit fix --force` (rétrograde le plugin).
@@ -84,6 +90,7 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 - Icônes en SVG inline (pas d'emoji dans l'interface finale). Exception validée : les **images des mots** sont des emoji (c'est du contenu, pas de l'interface).
 - Toucher plutôt que glisser-déposer (enfant de 6 ans).
 - Gros boutons (≥ 60 px), pas de survol, zoom et sélection désactivés.
+- **Difficulté** : Camillia a trouvé les premiers jeux trop simples pour son frère (6 ans). Monter vite : Compter va jusqu'à 20 avec des objets intrus, La suite jusqu'à ABCD avec « ? » au milieu.
 - **Progression sans fin** (pas de « 3/3 étoiles = fini ») : sur chaque jeu, un badge de niveau (1, 2, 3… sans plafond) + une jauge vers la prochaine nouveauté.
 - **Manches** : 5 bonnes réponses **dans la manche** (une erreur ne remet PAS le compteur à zéro) → niveau suivant, de nouveaux sons/lettres s'ajoutent **aux anciens** (révision naturelle).
 - Ne pas montrer de catégories vides (« bientôt disponible ») : mieux vaut 2 catégories remplies.
@@ -98,4 +105,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 6. ✅ PWA (testée sur iPad, OK). ✅ README recruteurs (captures dans `docs/`, générées avec Chrome headless + progression simulée) ; démo `docs/demo.gif` (convertie avec un script Swift AVFoundation + ImageIO : brew ne peut pas installer ffmpeg sur ce Mac, CLT trop anciens). Puis tests avec le petit frère.
 7. ✅ Jeu des mots (`/lecture/mots`, emoji + mot coloré ; mots en manches : lama/moto/rat, lit/riz, ami). Île : tous les jeux sur une ligne en paysage, 2×2 en portrait.
 8. ✅ Autocollants : un animal par passage de niveau (déduit des niveaux, pas sauvegardé), affiché en grand + Lumi ; album /album (bouton sur la carte). PAUSE_NIVEAU 3,2 s.
-9. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture).
+9. ✅ Île Logique (herbe, icône formes) : La suite + Compter. Les îles reçoivent leur Lumi via lumi-<id>.m4a.
+10. Plus tard : d'autres jeux Logique (l'intrus), une île Écriture.

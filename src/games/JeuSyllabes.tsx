@@ -5,11 +5,8 @@ import {
 } from './logique'
 import { jouerSon } from '../utils/audio'
 import { compterAutocollants, useProgression } from '../utils/progression'
-import EnteteJeu from '../components/EnteteJeu'
-import Icone from '../components/Icone'
-import LumiJeu from '../components/LumiJeu'
+import CadreJeu from '../components/CadreJeu'
 import { autocollants } from '../data/autocollants'
-import NouvelAutocollant from '../components/NouvelAutocollant'
 
 type Etat = 'jeu' | 'gagne' | 'erreur'
 
@@ -84,15 +81,15 @@ export default function JeuSyllabes({ jeuId }: Props) {
   const classeCase = `case ${etat === 'gagne' ? 'case--juste' : ''} ${etat === 'erreur' ? 'case--erreur' : ''}`
 
   return (
-    <main className="jeu">
-      <EnteteJeu etoiles={etoiles} progression={progression} />
-
-      <LumiJeu gagne={etat === 'gagne'} nouveauSon={nouveauSon} autocollant={autocollant !== null} />
-
-      <button className="btn-ecouter" aria-label="Réécouter le son" onClick={() => jouerSon(audioUrl(cible))}>
-        <Icone nom="ecouter" taille={80} />
-      </button>
-
+    <CadreJeu
+      etoiles={etoiles}
+      progression={progression}
+      gagne={etat === 'gagne'}
+      nouveauSon={nouveauSon}
+      autocollant={autocollant}
+      onEcouter={() => jouerSon(audioUrl(cible))}
+      ecouterLabel="Réécouter le son"
+    >
       <div className="cases">
         <button className={classeCase} onClick={() => !bloque && setConsonne(null)}>
           {consonne}
@@ -118,8 +115,6 @@ export default function JeuSyllabes({ jeuId }: Props) {
           ))}
         </div>
       </div>
-
-      {autocollant && <NouvelAutocollant autocollant={autocollant} />}
-    </main>
+    </CadreJeu>
   )
 }

@@ -19,6 +19,15 @@ const traces: Record<NomIcone, ReactNode> = {
     </>
   ),
   retour: <path d="M15 5l-7 7 7 7" />,
+  // l'île Logique : un carré, un rond, un triangle, un carré arrondi
+  formes: (
+    <>
+      <rect x="3" y="3" width="8" height="8" rx="1.5" />
+      <circle cx="17" cy="7" r="4" />
+      <path d="M7 13.5l4 7H3z" />
+      <rect x="13" y="13" width="8" height="8" rx="4" />
+    </>
+  ),
   nouveaute: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" />,
   // un autocollant : un carré arrondi avec une étoile
   album: (

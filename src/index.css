@@ -345,6 +345,20 @@ a { color: inherit; text-decoration: none; }
 .jauge--sombre .jauge__rempli { background: var(--soleil); }
 
 /* ---------- Jeux : éléments communs ---------- */
+.jeu__consigne { display: flex; align-items: center; gap: 24px; }
+.consigne-image {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: var(--nuit-clair);
+  color: var(--soleil);
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+}
+
 .jeu__lumi { position: absolute; top: 120px; left: 48px; z-index: 11; /* au-dessus de l'autocollant */ }
 
 .btn-ecouter {
@@ -428,6 +442,54 @@ a { color: inherit; text-decoration: none; }
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.4); }
 }
+
+/* ---------- Île Logique : la suite ---------- */
+.suite { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 100%; }
+.suite__case {
+  display: grid;
+  place-items: center;
+  width: 88px; height: 88px;
+  border-radius: var(--rayon-m);
+  background: var(--nuit-clair);
+  font-size: 56px;
+  line-height: 1;
+}
+.suite__case--question {
+  border: 4px dashed var(--soleil);
+  color: var(--soleil);
+  font-weight: 900;
+}
+.suite__case--juste { background: var(--juste); animation: rebondir 0.4s; }
+
+/* ---------- Île Logique : compter ---------- */
+.objets { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 600px; }
+/* beaucoup d'objets (jusqu'à 30 avec les intrus) : plus petits, plus serrés, sur une zone plus large */
+.objets--serres { gap: 8px; max-width: 760px; }
+.objets--serres .objet { width: 60px; height: 60px; font-size: 44px; }
+.objets--serres .objet__numero { width: 26px; height: 26px; font-size: 16px; top: -4px; right: -4px; }
+.objet {
+  position: relative;
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 60px;
+  line-height: 1;
+}
+.objet--compte { background: var(--nuit-clair); }
+/* le numéro donné à l'objet quand on l'a compté */
+.objet__numero {
+  position: absolute;
+  top: -6px; right: -6px;
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--soleil);
+  color: var(--encre);
+  font-size: 20px;
+  font-weight: 900;
+}
+.carte--nombre { width: 150px; height: 140px; font-size: 80px; }
 
 @keyframes secouer {
   0%, 100% { transform: translateX(0); }
