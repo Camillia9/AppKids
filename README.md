@@ -42,6 +42,8 @@ Une app sans aucune consigne écrite. **Tout passe par le son** : l'enfant écou
 
 **Une progression sans fin** : 5 bonnes réponses font passer au niveau suivant, qui **ajoute** de nouveaux sons **aux anciens**. L'enfant découvre ainsi du nouveau tout en révisant ce qu'il connaît. Une erreur ne fait rien perdre : on réécoute le son, c'est tout.
 
+**Des autocollants à collectionner** : chaque niveau passé fait gagner un animal, qui apparaît en grand. Dans l'album, l'enfant touche un animal pour entendre son nom, écrit en couleurs dessous : encore un peu de lecture.
+
 ---
 
 ## Choix de conception
@@ -60,10 +62,10 @@ Le vrai utilisateur a 6 ans et ne sait pas lire. Chaque décision part de là.
 | Choix | Pourquoi |
 |---|---|
 | **PWA** plutôt qu'une app native | Pas d'App Store ni de compte développeur : une URL suffit. Installée sur l'écran d'accueil, elle s'ouvre en plein écran et marche **hors-ligne** (le service worker met en cache le code, la police et les 25 sons). |
-| **Pas de back-end** | La progression est sauvegardée dans le `localStorage` de l'iPad. Pas de compte, et aucune donnée sur l'enfant ne quitte l'appareil. |
+| **Pas de back-end** | La progression est sauvegardée dans le `localStorage` de l'iPad. Pas de compte, et aucune donnée sur l'enfant ne quitte l'appareil. Les autocollants ne sont même pas sauvegardés : leur nombre se **déduit** des niveaux (un par niveau passé). |
 | **Données / logique / affichage séparés** | Le contenu est une simple liste (`data/sons.ts`) : ajouter un son, c'est ajouter une ligne, et les lettres du jeu « Construis » se déduisent toutes seules des données. Les règles (`games/logique.ts`) sont des fonctions pures, faciles à tester. |
 | **React Router** | Une URL par écran (`/`, `/lecture`, `/lecture/sons`…) : le bouton retour fonctionne, et on peut recharger la page sur un jeu. |
-| **Tests Vitest** | 28 tests sur la logique des jeux, le catalogue et la lecture de la sauvegarde. Le build Vercel échoue si un test casse. |
+| **Tests Vitest** | 32 tests sur la logique des jeux, le catalogue, les autocollants et la lecture de la sauvegarde. Le build Vercel échoue si un test casse. |
 | **CSS avec variables** | Les couleurs sont centralisées dans `styles/theme.css`. Chaque île donne sa couleur à toute sa page grâce à des variables CSS héritées : une nouvelle île n'a pas besoin de nouveau CSS. |
 
 **Stack :** React 19 · TypeScript · Vite · React Router · Vitest · Oxlint · vite-plugin-pwa · déploiement continu sur Vercel
@@ -107,4 +109,3 @@ src/
 
 - Tester l'app avec mon petit frère, et ajuster ce qui ne marche pas pour lui.
 - Une deuxième île (Logique ou Écriture).
-- Des récompenses à collectionner.

@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sons, audioUrl, type TypeSon, type Son } from '../data/sons'
-import { ajouterBonneReponse, creerQuestion, nouveauxSons, sonsDuNiveau } from './logique'
+import { ajouterBonneReponse, creerQuestion, dernierAutocollant, nouveauxSons, sonsDuNiveau } from './logique'
 import { jouerSon } from '../utils/audio'
-import { useProgression } from '../utils/progression'
+import { compterAutocollants, useProgression } from '../utils/progression'
 import EnteteJeu from '../components/EnteteJeu'
 import Icone from '../components/Icone'
 import Lettres from '../components/Lettres'
 import LumiJeu from '../components/LumiJeu'
+import { autocollants } from '../data/autocollants'
+import NouvelAutocollant from '../components/NouvelAutocollant'
 
-// Attente avant la question suivante (ms). Plus long quand Lumi annonce un nouveau son (≈ 2 s).
+// Attente avant la question suivante (ms).
+// Plus long au passage de niveau : on montre l'autocollant et Lumi parle (jusqu'à ≈ 2,7 s).
 const PAUSE = 1200
-const PAUSE_NOUVEAU_SON = 2600
+const PAUSE_NIVEAU = 3200
 
 interface Props {
   jeuId: string // pour ranger la progression (ex. 'sons')
@@ -51,7 +54,7 @@ export default function JeuDesSons({ jeuId, type }: Props) {
         const parmi = nouveaux.length > 0 ? nouveaux : sonsPossibles
         setQuestion(creerQuestion(sonsPossibles, question.cible, parmi))
         setGagne(false)
-      }, nouveaux.length > 0 ? PAUSE_NOUVEAU_SON : PAUSE)
+      }, suivante.niveau > progression.niveau ? PAUSE_NIVEAU : PAUSE)
     } else {
       setErreurId(son.id)
       setTimeout(() => {
@@ -61,8 +64,12 @@ export default function JeuDesSons({ jeuId, type }: Props) {
     }
   }
 
-  // On vient de passer un niveau (compteur revenu à 0) qui apporte des nouveaux sons ?
-  const nouveauSon = gagne && progression.bonnes === 0 && nouveauxSons(sonsDuType, progression.niveau).length > 0
+  // On vient de passer un niveau ? (gagné, et compteur revenu à 0)
+  const passeNiveau = gagne && progression.bonnes === 0
+  // … qui apporte des nouveaux sons ?
+  const nouveauSon = passeNiveau && nouveauxSons(sonsDuType, progression.niveau).length > 0
+  // … et qui fait gagner un autocollant ? (null si la collection est complète)
+  const autocollant = passeNiveau ? dernierAutocollant(autocollants, compterAutocollants(jeuId, progression)) : null
 
   const classe = (son: Son) => {
     const base = son.emoji ? 'carte carte--mot' : 'carte' // une carte avec image est plus grande
@@ -75,7 +82,7 @@ export default function JeuDesSons({ jeuId, type }: Props) {
     <main className="jeu">
       <EnteteJeu etoiles={etoiles} progression={progression} />
 
-      <LumiJeu gagne={gagne} nouveauSon={nouveauSon} />
+      <LumiJeu gagne={gagne} nouveauSon={nouveauSon} autocollant={autocollant !== null} />
 
       <button className="btn-ecouter" aria-label="Réécouter le son" onClick={() => jouerSon(audioUrl(question.cible))}>
         <Icone nom="ecouter" taille={80} />
@@ -93,6 +100,8 @@ export default function JeuDesSons({ jeuId, type }: Props) {
           </button>
         ))}
       </div>
+
+      {autocollant && <NouvelAutocollant autocollant={autocollant} />}
     </main>
   )
 }

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import Carte from './pages/Carte'
 import Ile from './pages/Ile'
+import Album from './pages/Album'
 import JeuDesSons from './games/JeuDesSons'
 import JeuSyllabes from './games/JeuSyllabes'
 
@@ -10,6 +11,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Carte />} />
+        <Route path="/album" element={<Album />} />
         <Route path="/:categorieId" element={<Ile />} />
         <Route path="/lecture/sons" element={<JeuDesSons jeuId="sons" type="voyelle" />} />
         <Route path="/lecture/syllabes" element={<JeuDesSons jeuId="syllabes" type="syllabe" />} />

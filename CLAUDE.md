@@ -35,25 +35,29 @@ src/
 ├── index.css             styles (utilise les variables de theme.css)
 ├── styles/theme.css      design tokens : couleurs, rayons, police
 ├── data/sons.ts          LE CONTENU : sons {id, texte, type, manche, lettres?, emoji?} (type = voyelle/syllabe/mot, ex-« niveau »)
+├── data/autocollants.ts  24 animaux {id, emoji, nom}, dans l'ordre où on les gagne (ajouter À LA FIN)
 ├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
 ├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
-├── utils/progression.ts  localStorage « lis-avec-moi:progression » {jeuId: {niveau, bonnes}}, lireSauvegarde (+ tests), useProgression
+├── utils/progression.ts  localStorage « lis-avec-moi:progression » {jeuId: {niveau, bonnes}}, lireSauvegarde (+ tests), useProgression, compterAutocollants(jeuId?, enCours?)
 ├── components/
 │   ├── Lumi.tsx          mascotte : SVG + bulle + bouton écouter ; parle quand `son` change (message/son optionnels → muette)
 │   ├── Lettres.tsx       texte lettre par lettre, classes consonne/voyelle (via estVoyelle)
 │   ├── EnteteJeu.tsx     en-tête des jeux : retour (..) + Jauge + compteur d'étoiles (key → animation)
 │   ├── Jauge.tsx         badge niveau + barre bonnes/5 (prop sombre pour fond nuit) ; aussi sur les cartes de l'île
-│   ├── LumiJeu.tsx       Lumi des jeux : muette / « Bravo ! » / « Nouveau son ! » (lumi-nouveau)
+│   ├── LumiJeu.tsx       Lumi des jeux : choisirParole → bravo / nouveau son / autocollant / les deux
+│   ├── NouvelAutocollant.tsx  overlay de l'autocollant gagné (pointer-events none, z-index 10 ; .jeu__lumi au-dessus)
 │   ├── Icone.tsx         icônes SVG au trait (Record<NomIcone, ReactNode>) : livre, ecouter, retour, etoile
 │   └── Ciel.tsx          étoiles décoratives du fond
 ├── pages/
 │   ├── Carte.tsx         /            îles posées en % (emplacements de la maquette) + chemin SVG
+│   ├── Album.tsx         /album : 24 cases, gagnés = emoji + nom (touché → animal-<id>.m4a), sinon « ? »
 │   └── Ile.tsx           /:categorieId  colline + cartes de jeu (CarteJeu, Tuile) ; Lumi dit lumi-<id>.m4a
 └── games/
     ├── logique.ts        fonctions pures : melanger, choisirCible, creerQuestion,
     │                     lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
     │                     Progression, DEBUT, BONNES_PAR_MANCHE, sonsDuNiveau, nouveauxSons,
-    │                     ajouterBonneReponse ; creerQuestion(sons, precedente?, parmi?)
+    │                     ajouterBonneReponse ; creerQuestion(sons, precedente?, parmi?) ;
+    │                     nombreAutocollants (Σ niveau-1), dernierAutocollant
     ├── logique.test.ts   tests Vitest
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
     │                     (si le son a un emoji : carte--mot, image au-dessus du mot)
@@ -93,4 +97,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 5. ✅ **Manches** (au passage de niveau : Lumi annonce, la question suivante porte sur le nouveau son, pause plus longue) : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
 6. ✅ PWA (testée sur iPad, OK). ✅ README recruteurs (captures dans `docs/`, générées avec Chrome headless + progression simulée) ; démo `docs/demo.gif` (convertie avec un script Swift AVFoundation + ImageIO : brew ne peut pas installer ffmpeg sur ce Mac, CLT trop anciens). Puis tests avec le petit frère.
 7. ✅ Jeu des mots (`/lecture/mots`, emoji + mot coloré ; mots en manches : lama/moto/rat, lit/riz, ami). Île : tous les jeux sur une ligne en paysage, 2×2 en portrait.
-8. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.
+8. ✅ Autocollants : un animal par passage de niveau (déduit des niveaux, pas sauvegardé), affiché en grand + Lumi ; album /album (bouton sur la carte). PAUSE_NIVEAU 3,2 s.
+9. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture).

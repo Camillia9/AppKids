@@ -3,6 +3,8 @@ import { categories } from '../data/jeux'
 import Ciel from '../components/Ciel'
 import Icone from '../components/Icone'
 import Lumi from '../components/Lumi'
+import { autocollants } from '../data/autocollants'
+import { compterAutocollants } from '../utils/progression'
 
 // Où poser chaque île, dans l'ordre du catalogue.
 // Coordonnées du centre de l'île sur la maquette (1180 × 820), converties en % plus bas
@@ -53,6 +55,11 @@ export default function Carte() {
 
       <header className="page-carte__entete">
         <h1 className="page-carte__titre">Lis avec moi</h1>
+        {/* l'album d'autocollants, avec le nombre déjà gagnés */}
+        <Link to="/album" className="compteur bouton-album" aria-label="Mes autocollants">
+          <Icone nom="album" taille={30} />
+          {Math.min(compterAutocollants(), autocollants.length)}
+        </Link>
       </header>
 
       <Lumi message="Où partons-nous ?" son="lumi-carte" />

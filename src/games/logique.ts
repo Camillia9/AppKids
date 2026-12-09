@@ -84,3 +84,18 @@ export function ajouterBonneReponse(p: Progression): Progression {
   if (bonnes >= BONNES_PAR_MANCHE) return { niveau: p.niveau + 1, bonnes: 0 }
   return { niveau: p.niveau, bonnes }
 }
+
+// --- Autocollants ---
+// On ne les sauvegarde pas : on les DÉDUIT des niveaux.
+// Chaque passage de niveau en donne un → total = somme des (niveau - 1) de tous les jeux.
+
+export function nombreAutocollants(progressions: Progression[]): number {
+  return progressions.reduce((total, p) => total + (p.niveau - 1), 0)
+}
+
+// L'autocollant qu'on vient de gagner, sachant qu'on en a maintenant `nombre`.
+// null s'il n'y en a pas (nombre = 0) ou si la collection est déjà complète.
+export function dernierAutocollant<T>(collection: T[], nombre: number): T | null {
+  if (nombre < 1 || nombre > collection.length) return null
+  return collection[nombre - 1]
+}

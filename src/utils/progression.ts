@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BONNES_PAR_MANCHE, DEBUT, type Progression } from '../games/logique'
+import { BONNES_PAR_MANCHE, DEBUT, nombreAutocollants, type Progression } from '../games/logique'
 
 // Toute la progression est rangée sous UNE clé du localStorage, par jeu :
 // { "sons": { "niveau": 3, "bonnes": 2 }, "construire": { … } }
@@ -40,6 +40,15 @@ function lireStockage(): Sauvegarde {
   } catch {
     return {}
   }
+}
+
+// Le nombre d'autocollants gagnés (déduit des niveaux de tous les jeux).
+// Dans un jeu, on passe sa progression EN COURS : elle n'est sauvegardée qu'après l'affichage
+// (dans le useEffect de useProgression), donc le stockage a encore l'ancienne valeur.
+export function compterAutocollants(jeuId?: string, enCours?: Progression): number {
+  const tout = lireStockage()
+  if (jeuId && enCours) tout[jeuId] = enCours
+  return nombreAutocollants(Object.values(tout))
 }
 
 export function chargerProgression(jeuId: string): Progression {

@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest'
 import {
   melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
   sonsDuNiveau, nouveauxSons, ajouterBonneReponse, DEBUT, BONNES_PAR_MANCHE,
+  nombreAutocollants, dernierAutocollant,
 } from './logique'
 import { sons } from '../data/sons'
+import { autocollants } from '../data/autocollants'
 
 const voyelles = sons.filter((s) => s.type === 'voyelle')
 
@@ -132,5 +134,28 @@ describe('progression', () => {
     const p = { niveau: 1, bonnes: 2 }
     ajouterBonneReponse(p)
     expect(p).toEqual({ niveau: 1, bonnes: 2 })
+  })
+})
+
+describe('autocollants', () => {
+  it('en donne un par passage de niveau, tous jeux confondus', () => {
+    expect(nombreAutocollants([])).toBe(0)
+    expect(nombreAutocollants([DEBUT])).toBe(0)
+    expect(nombreAutocollants([{ niveau: 3, bonnes: 2 }, { niveau: 2, bonnes: 0 }, DEBUT])).toBe(3)
+  })
+
+  it('retrouve l’autocollant qu’on vient de gagner', () => {
+    expect(dernierAutocollant(autocollants, 1)).toBe(autocollants[0])
+    expect(dernierAutocollant(autocollants, 3)).toBe(autocollants[2])
+  })
+
+  it('ne donne rien sans passage de niveau, ni quand la collection est complète', () => {
+    expect(dernierAutocollant(autocollants, 0)).toBeNull()
+    expect(dernierAutocollant(autocollants, autocollants.length + 1)).toBeNull()
+  })
+
+  it('a des autocollants tous différents', () => {
+    expect(new Set(autocollants.map((a) => a.id)).size).toBe(autocollants.length)
+    expect(new Set(autocollants.map((a) => a.emoji)).size).toBe(autocollants.length)
   })
 })

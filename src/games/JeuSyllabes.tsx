@@ -1,19 +1,24 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sons, audioUrl } from '../data/sons'
-import { ajouterBonneReponse, choisirCible, estBonneSyllabe, lettresDisponibles, nouveauxSons, sonsDuNiveau } from './logique'
+import {
+  ajouterBonneReponse, choisirCible, dernierAutocollant, estBonneSyllabe, lettresDisponibles, nouveauxSons, sonsDuNiveau,
+} from './logique'
 import { jouerSon } from '../utils/audio'
-import { useProgression } from '../utils/progression'
+import { compterAutocollants, useProgression } from '../utils/progression'
 import EnteteJeu from '../components/EnteteJeu'
 import Icone from '../components/Icone'
 import LumiJeu from '../components/LumiJeu'
+import { autocollants } from '../data/autocollants'
+import NouvelAutocollant from '../components/NouvelAutocollant'
 
 type Etat = 'jeu' | 'gagne' | 'erreur'
 
 const toutesLesSyllabes = sons.filter((s) => s.type === 'syllabe')
 
-// Attente avant la syllabe suivante (ms). Plus long quand Lumi annonce un nouveau son (≈ 2 s).
+// Attente avant la syllabe suivante (ms).
+// Plus long au passage de niveau : on montre l'autocollant et Lumi parle (jusqu'à ≈ 2,7 s).
 const PAUSE = 1500
-const PAUSE_NOUVEAU_SON = 2600
+const PAUSE_NIVEAU = 3200
 
 interface Props {
   jeuId: string // pour ranger la progression (ex. 'construire')
@@ -56,7 +61,7 @@ export default function JeuSyllabes({ jeuId }: Props) {
         setConsonne(null)
         setVoyelle(null)
         setEtat('jeu')
-      }, nouvelles.length > 0 ? PAUSE_NOUVEAU_SON : PAUSE)
+      }, suivante.niveau > progression.niveau ? PAUSE_NIVEAU : PAUSE)
     } else {
       setEtat('erreur')
       setTimeout(() => {
@@ -68,9 +73,12 @@ export default function JeuSyllabes({ jeuId }: Props) {
     }
   }
 
-  // On vient de passer un niveau (compteur revenu à 0) qui apporte des nouvelles syllabes ?
-  const nouveauSon =
-    etat === 'gagne' && progression.bonnes === 0 && nouveauxSons(toutesLesSyllabes, progression.niveau).length > 0
+  // On vient de passer un niveau ? (gagné, et compteur revenu à 0)
+  const passeNiveau = etat === 'gagne' && progression.bonnes === 0
+  // … qui apporte des nouvelles syllabes ?
+  const nouveauSon = passeNiveau && nouveauxSons(toutesLesSyllabes, progression.niveau).length > 0
+  // … et qui fait gagner un autocollant ? (null si la collection est complète)
+  const autocollant = passeNiveau ? dernierAutocollant(autocollants, compterAutocollants(jeuId, progression)) : null
 
   const bloque = etat !== 'jeu'
   const classeCase = `case ${etat === 'gagne' ? 'case--juste' : ''} ${etat === 'erreur' ? 'case--erreur' : ''}`
@@ -79,7 +87,7 @@ export default function JeuSyllabes({ jeuId }: Props) {
     <main className="jeu">
       <EnteteJeu etoiles={etoiles} progression={progression} />
 
-      <LumiJeu gagne={etat === 'gagne'} nouveauSon={nouveauSon} />
+      <LumiJeu gagne={etat === 'gagne'} nouveauSon={nouveauSon} autocollant={autocollant !== null} />
 
       <button className="btn-ecouter" aria-label="Réécouter le son" onClick={() => jouerSon(audioUrl(cible))}>
         <Icone nom="ecouter" taille={80} />
@@ -110,6 +118,8 @@ export default function JeuSyllabes({ jeuId }: Props) {
           ))}
         </div>
       </div>
+
+      {autocollant && <NouvelAutocollant autocollant={autocollant} />}
     </main>
   )
 }
