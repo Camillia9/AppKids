@@ -35,14 +35,16 @@ Les jeux sont rangés sur des **îles**, reliées sur une carte d'aventure.
 
 | Île | Jeu | Principe |
 |---|---|---|
-| Lecture | **Les sons** | J'entends « o », je touche la bonne carte parmi trois. |
-| Lecture | **Les syllabes** | J'entends « mi », je touche « mi » parmi trois. |
-| Lecture | **Construis** | J'entends « ma », je choisis la consonne **m** puis la voyelle **a**. |
-| Lecture | **Les mots** | J'entends « moto », je touche la bonne image ; le mot est écrit dessous, en couleurs. |
+| Lecture | **Les sons** | J'entends « o », je touche la bonne carte. Puis les sons à deux lettres : ou, on, an, oi, in, eu. |
+| Lecture | **Les syllabes** | J'entends « mi », je touche « mi ». 9 consonnes, puis les syllabes en é et en ou. |
+| Lecture | **Construis** | J'entends « ma », je choisis la consonne **m** puis la voyelle **a** (jusqu'à « t » + « ou »). |
+| Lecture | **Les mots** | J'entends « moto », je touche la bonne image (18 mots) ; le mot est écrit dessous, en couleurs. |
 | Logique | **La suite** | 🍎🍌🍎🍌🍎 ? → je touche l'image qui manque. Les motifs se compliquent (AB → ABC → ABCD…), puis le « ? » peut être au milieu. |
 | Logique | **Compter** | « Combien de poissons ? » → je touche le bon nombre, jusqu'à **20**, puis parmi d'autres objets à ne pas compter. Toucher un objet le compte à voix haute. |
 
 **Lumi**, une petite étoile, guide l'enfant à voix haute (« Où partons-nous ? », « Choisis un jeu ! »), le félicite (« Bravo ! ») et lui annonce les nouveaux sons.
+
+**Une difficulté qui monte** : à partir du niveau 3, les mauvaises réponses **se ressemblent** (« ma » parmi « mi », « la », « pa » ; « banane » parmi « ananas »), et à partir du niveau 4 il y a **4 cartes** au lieu de 3.
 
 **Une progression sans fin** : 5 bonnes réponses font passer au niveau suivant, qui **ajoute** de nouveaux sons **aux anciens**. L'enfant découvre ainsi du nouveau tout en révisant ce qu'il connaît. Une erreur ne fait rien perdre : on réécoute le son, c'est tout.
 
@@ -69,7 +71,7 @@ Le vrai utilisateur a 6 ans et ne sait pas lire. Chaque décision part de là.
 | **Pas de back-end** | La progression est sauvegardée dans le `localStorage` de l'iPad. Pas de compte, et aucune donnée sur l'enfant ne quitte l'appareil. Les autocollants ne sont même pas sauvegardés : leur nombre se **déduit** des niveaux (un par niveau passé). |
 | **Données / logique / affichage séparés** | Le contenu est une simple liste (`data/sons.ts`) : ajouter un son, c'est ajouter une ligne, et les lettres du jeu « Construis » se déduisent toutes seules des données. Les règles (`games/logique.ts`) sont des fonctions pures, faciles à tester. |
 | **React Router** | Une URL par écran (`/`, `/lecture`, `/lecture/sons`…) : le bouton retour fonctionne, et on peut recharger la page sur un jeu. |
-| **Tests Vitest** | 53 tests sur la logique des jeux, le catalogue, les autocollants et la lecture de la sauvegarde. Le build Vercel échoue si un test casse. |
+| **Tests Vitest** | 62 tests sur la logique des jeux, le catalogue, les autocollants, la lecture de la sauvegarde, et la présence de **chaque fichier audio** (un son oublié = un test rouge, pas un bouton muet). Le build Vercel échoue si un test casse. |
 | **CSS avec variables** | Les couleurs sont centralisées dans `styles/theme.css`. Chaque île donne sa couleur à toute sa page grâce à des variables CSS héritées : une nouvelle île n'a pas besoin de nouveau CSS. |
 
 **Stack :** React 19 · TypeScript · Vite · React Router · Vitest · Oxlint · vite-plugin-pwa · déploiement continu sur Vercel

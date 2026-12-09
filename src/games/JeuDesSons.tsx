@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sons, audioUrl, type TypeSon, type Son } from '../data/sons'
-import { creerQuestion, nouveauxSons, sonsDuNiveau } from './logique'
+import { creerQuestion, nouveauxSons, reglesLecture, sonsDuNiveau } from './logique'
 import { usePartie } from './usePartie'
 import { jouerSon } from '../utils/audio'
 import CadreJeu from '../components/CadreJeu'
@@ -18,9 +18,10 @@ export default function JeuDesSons({ jeuId, type }: Props) {
   // Tous les sons de ce type ; ceux du niveau actuel sont filtrés par sonsDuNiveau
   const sonsDuType = useMemo(() => sons.filter((s) => s.type === type), [type])
 
-  const [question, setQuestion] = useState(() =>
-    creerQuestion(sonsDuNiveau(sonsDuType, partie.progression.niveau)),
-  )
+  const [question, setQuestion] = useState(() => {
+    const { niveau } = partie.progression
+    return creerQuestion(sonsDuNiveau(sonsDuType, niveau), reglesLecture(niveau))
+  })
 
   const ecouter = () => jouerSon(audioUrl(question.cible))
 
@@ -39,7 +40,13 @@ export default function JeuDesSons({ jeuId, type }: Props) {
       // Passage de niveau avec des nouveaux sons ? La question suivante porte sur l'un d'eux.
       const nouveaux = passeNiveau ? nouveauxSons(sonsDuType, niveau) : []
       const sonsPossibles = sonsDuNiveau(sonsDuType, niveau)
-      setQuestion(creerQuestion(sonsPossibles, question.cible, nouveaux.length > 0 ? nouveaux : sonsPossibles))
+      setQuestion(
+        creerQuestion(sonsPossibles, {
+          precedente: question.cible,
+          parmi: nouveaux.length > 0 ? nouveaux : sonsPossibles,
+          ...reglesLecture(niveau), // 4 cartes et réponses proches aux niveaux élevés
+        }),
+      )
     })
   }
 

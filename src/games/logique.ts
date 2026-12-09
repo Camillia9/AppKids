@@ -19,12 +19,36 @@ export function choisirCible(sons: Son[], precedente?: Son): Son {
   return candidats[Math.floor(Math.random() * candidats.length)]
 }
 
-// sons : les cartes possibles. parmi : où choisir la bonne réponse (par défaut, n'importe laquelle).
-// Ex. juste après un passage de niveau : parmi = les nouveaux sons, pour les faire découvrir.
-export function creerQuestion(sons: Son[], precedente?: Son, parmi: Son[] = sons): Question {
+// Combien deux sons se ressemblent : le nombre de lettres en commun.
+// « ma » et « mi » → 1 (le m) ; « banane » et « ananas » → 2 (a, n) ; « ma » et « ro » → 0.
+export function ressemblance(a: Son, b: Son): number {
+  const lettresDeB = new Set(b.texte)
+  return new Set([...a.texte].filter((l) => lettresDeB.has(l))).size
+}
+
+export interface OptionsQuestion {
+  precedente?: Son  // la cible d'avant (pour ne pas la reposer)
+  parmi?: Son[]     // où choisir la bonne réponse (ex. les nouveaux sons, pour les faire découvrir)
+  nbChoix?: number  // combien de cartes (3 par défaut)
+  proches?: boolean // mauvaises réponses qui RESSEMBLENT à la bonne (plus difficile)
+}
+
+// sons : toutes les cartes possibles à ce niveau.
+export function creerQuestion(sons: Son[], options: OptionsQuestion = {}): Question {
+  const { precedente, parmi = sons, nbChoix = 3, proches = false } = options
   const cible = choisirCible(parmi, precedente)
-  const distracteurs = melanger(sons.filter((s) => s.id !== cible.id)).slice(0, 2)
-  return { cible, choix: melanger([cible, ...distracteurs]) }
+  const autres = melanger(sons.filter((s) => s.id !== cible.id))
+  // Les plus ressemblants d'abord (le tri garde l'ordre au hasard entre ceux qui se ressemblent autant)
+  if (proches) autres.sort((a, b) => ressemblance(b, cible) - ressemblance(a, cible))
+  return { cible, choix: melanger([cible, ...autres.slice(0, nbChoix - 1)]) }
+}
+
+// La difficulté des jeux « j'entends → je touche » de l'île Lecture
+export function reglesLecture(niveau: number): { nbChoix: number; proches: boolean } {
+  return {
+    nbChoix: niveau >= 4 ? 4 : 3, // 4 cartes à partir du niveau 4
+    proches: niveau >= 3,         // mauvaises réponses qui se ressemblent à partir du niveau 3
+  }
 }
 
 // --- Jeu des syllabes ---

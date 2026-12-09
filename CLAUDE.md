@@ -24,7 +24,7 @@ Projet perso de Camillia (sortie du common core de l'École 42), destiné à êt
 - Oxlint
 - Déploiement automatique sur Vercel à chaque `git push` sur `main` (repo GitHub `Camillia9/AppKids`)
 - Sons générés sur Mac : `say -v Thomas "<texte>" -o /tmp/x.aiff && afconvert -f m4af -d aac /tmp/x.aiff public/sounds/<id>.m4a`
-  - Noms de fichiers sans accents. Si la voix prononce mal, lui faire lire un mot qui contient le son (ex. « et » pour « é »).
+  - Noms de fichiers sans accents. Si la voix prononce mal, lui faire lire un mot qui contient le son (ex. « et » pour « é » ; « où » → ou, « oie » → oi, « hein » → in, « eux » → eu).
 
 ## Architecture actuelle
 
@@ -35,6 +35,8 @@ src/
 ├── index.css             styles (utilise les variables de theme.css)
 ├── styles/theme.css      design tokens : couleurs, rayons, police
 ├── data/sons.ts          LE CONTENU : sons {id, texte, type, manche, lettres?, emoji?} (type = voyelle/syllabe/mot, ex-« niveau »)
+│                         voyelles manches 1-9 (ou on an oi in eu), syllabes 1-12 (m l r p t n s f v, é, ou), mots 1-7
+├── data/sons.test.ts     chaque son / autocollant a son .m4a (via import.meta.glob), ids sans accent, uniques
 ├── data/autocollants.ts  24 animaux {id, emoji, nom}, dans l'ordre où on les gagne (ajouter À LA FIN)
 ├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
 ├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
@@ -57,7 +59,8 @@ src/
     ├── logique.ts        fonctions pures : melanger, choisirCible, creerQuestion,
     │                     lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
     │                     Progression, DEBUT, BONNES_PAR_MANCHE, sonsDuNiveau, nouveauxSons,
-    │                     ajouterBonneReponse ; creerQuestion(sons, precedente?, parmi?) ;
+    │                     ajouterBonneReponse ; creerQuestion(sons, { precedente, parmi, nbChoix, proches }) ;
+    │                     ressemblance (lettres communes), reglesLecture (proches ≥ niv 3, 4 cartes ≥ niv 4) ;
     │                     nombreAutocollants (Σ niveau-1), dernierAutocollant ;
     │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter
     ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
@@ -90,7 +93,7 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 - Icônes en SVG inline (pas d'emoji dans l'interface finale). Exception validée : les **images des mots** sont des emoji (c'est du contenu, pas de l'interface).
 - Toucher plutôt que glisser-déposer (enfant de 6 ans).
 - Gros boutons (≥ 60 px), pas de survol, zoom et sélection désactivés.
-- **Difficulté** : Camillia a trouvé les premiers jeux trop simples pour son frère (6 ans). Monter vite : Compter va jusqu'à 20 avec des objets intrus, La suite jusqu'à ABCD avec « ? » au milieu.
+- **Difficulté** : Camillia a trouvé les premiers jeux trop simples pour son frère (6 ans). Monter vite : Compter va jusqu'à 20 avec des objets intrus, La suite jusqu'à ABCD avec « ? » au milieu ; Lecture : beaucoup plus de contenu, réponses « proches » dès le niveau 3, 4 cartes dès le niveau 4.
 - **Progression sans fin** (pas de « 3/3 étoiles = fini ») : sur chaque jeu, un badge de niveau (1, 2, 3… sans plafond) + une jauge vers la prochaine nouveauté.
 - **Manches** : 5 bonnes réponses **dans la manche** (une erreur ne remet PAS le compteur à zéro) → niveau suivant, de nouveaux sons/lettres s'ajoutent **aux anciens** (révision naturelle).
 - Ne pas montrer de catégories vides (« bientôt disponible ») : mieux vaut 2 catégories remplies.

@@ -414,12 +414,14 @@ a { color: inherit; text-decoration: none; }
 .case--juste { background: var(--juste); border: 4px solid var(--juste-ombre); }
 .case--erreur { background: var(--erreur); border: 4px solid var(--erreur-ombre); animation: secouer 0.4s; }
 
-.clavier { display: flex; flex-direction: column; gap: 20px; }
-.rangee { display: flex; gap: 20px; justify-content: center; }
+.clavier { display: flex; flex-direction: column; gap: 16px; }
+/* jusqu'à 9 consonnes au niveau 12 : touches un peu plus petites, et retour à la ligne si l'écran est étroit */
+.rangee { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
 
 .lettre {
-  width: 110px; height: 110px;
-  font-size: 64px;
+  min-width: 96px; height: 96px; /* min-width : la touche « ou » s'élargit si besoin */
+  padding: 0 10px;
+  font-size: 56px;
   font-weight: 900;
   border-radius: var(--rayon-m);
   background: var(--creme);

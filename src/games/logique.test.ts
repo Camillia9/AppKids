@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
   sonsDuNiveau, nouveauxSons, ajouterBonneReponse, DEBUT, BONNES_PAR_MANCHE,
-  nombreAutocollants, dernierAutocollant,
+  nombreAutocollants, dernierAutocollant, ressemblance, reglesLecture,
 } from './logique'
 import { sons } from '../data/sons'
 import { autocollants } from '../data/autocollants'
@@ -33,7 +33,7 @@ describe('creerQuestion', () => {
   it('choisit la bonne réponse parmi les sons demandés', () => {
     const u = voyelles.find((s) => s.id === 'u')!
     for (let i = 0; i < 20; i++) {
-      const question = creerQuestion(sonsDuNiveau(voyelles, 2), undefined, [u])
+      const question = creerQuestion(sonsDuNiveau(voyelles, 2), { parmi: [u] })
       expect(question.cible.id).toBe('u')
       expect(question.choix).toHaveLength(3)
     }
@@ -42,7 +42,7 @@ describe('creerQuestion', () => {
   it('ne repose jamais deux fois de suite le même son', () => {
     let precedente = voyelles[0]
     for (let i = 0; i < 100; i++) {
-      const question = creerQuestion(voyelles, precedente)
+      const question = creerQuestion(voyelles, { precedente })
       expect(question.cible.id).not.toBe(precedente.id)
       precedente = question.cible
     }
@@ -55,8 +55,8 @@ const mots = sons.filter((s) => s.type === 'mot')
 describe('jeu des syllabes', () => {
   it('trouve les consonnes et les voyelles à partir des données', () => {
     const { consonnes, voyelles } = lettresDisponibles(syllabes)
-    expect(consonnes.sort()).toEqual(['l', 'm', 'r'])
-    expect(voyelles.sort()).toEqual(['a', 'i', 'o', 'u'])
+    expect(consonnes.sort()).toEqual(['f', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v'])
+    expect(voyelles.sort()).toEqual(['a', 'i', 'o', 'ou', 'u', 'é'])
   })
 
   it('valide la bonne syllabe et refuse une mauvaise', () => {
@@ -97,6 +97,12 @@ describe('manches', () => {
   it('trouve les nouveaux sons d’un niveau, et rien quand il n’y en a plus', () => {
     expect(nouveauxSons(voyelles, 2).map((s) => s.id)).toEqual(['u'])
     expect(nouveauxSons(voyelles, 50)).toEqual([])
+  })
+
+  it('a au moins 4 sons au niveau 4 pour chaque type (le jeu affiche alors 4 cartes)', () => {
+    for (const liste of [voyelles, syllabes, mots]) {
+      expect(sonsDuNiveau(liste, 4).length).toBeGreaterThanOrEqual(reglesLecture(4).nbChoix)
+    }
   })
 
   it('a au moins 3 sons en manche 1 pour chaque type (le jeu affiche 3 cartes)', () => {
@@ -157,5 +163,36 @@ describe('autocollants', () => {
   it('a des autocollants tous différents', () => {
     expect(new Set(autocollants.map((a) => a.id)).size).toBe(autocollants.length)
     expect(new Set(autocollants.map((a) => a.emoji)).size).toBe(autocollants.length)
+  })
+})
+
+describe('questions plus difficiles', () => {
+  const trouver = (id: string) => sons.find((s) => s.id === id)!
+
+  it('mesure la ressemblance en lettres communes', () => {
+    expect(ressemblance(trouver('ma'), trouver('mi'))).toBe(1)
+    expect(ressemblance(trouver('banane'), trouver('ananas'))).toBe(2)
+    expect(ressemblance(trouver('ma'), trouver('ro'))).toBe(0)
+  })
+
+  it('passe à 4 cartes au niveau 4, et aux réponses proches dès le niveau 3', () => {
+    expect(reglesLecture(1)).toEqual({ nbChoix: 3, proches: false })
+    expect(reglesLecture(3)).toEqual({ nbChoix: 3, proches: true })
+    expect(reglesLecture(4)).toEqual({ nbChoix: 4, proches: true })
+  })
+
+  it('propose le nombre de cartes demandé, toutes différentes', () => {
+    for (let i = 0; i < 30; i++) {
+      const q = creerQuestion(syllabes, { nbChoix: 4 })
+      expect(new Set(q.choix.map((s) => s.id)).size).toBe(4)
+      expect(q.choix).toContain(q.cible)
+    }
+  })
+
+  it('avec proches, choisit des mauvaises réponses qui ressemblent à la bonne', () => {
+    for (let i = 0; i < 30; i++) {
+      const q = creerQuestion(syllabes, { parmi: [trouver('ma')], proches: true })
+      for (const s of q.choix) expect(ressemblance(s, q.cible)).toBeGreaterThanOrEqual(1) // ma → mi, la, ta…
+    }
   })
 })
