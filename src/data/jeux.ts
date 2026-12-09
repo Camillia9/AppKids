@@ -8,7 +8,7 @@ export interface Jeu {
   id: string        // morceau d'URL : /lecture/<id>
   nom: string
   apercu: string[]  // les tuiles d'exemple sur la carte du jeu (l'enfant ne lit pas encore
-                    // les consignes) ; '+' et '=' sont des signes, pas des tuiles
+                    // les consignes) ; '+' et '=' sont des signes, un emoji est une image
   fond: Couleur     // couleur pâle derrière l'aperçu
 }
 
@@ -30,6 +30,7 @@ export const categories: Categorie[] = [
       { id: 'sons', nom: 'Les sons', apercu: ['a', 'i', 'o'], fond: 'ciel' },
       { id: 'syllabes', nom: 'Les syllabes', apercu: ['la', 'mi', 'ro'], fond: 'herbe' },
       { id: 'construire', nom: 'Construis', apercu: ['m', '+', 'a', '=', 'ma'], fond: 'rose' },
+      { id: 'mots', nom: 'Les mots', apercu: ['🦙', '🏍️', '🐀'], fond: 'sable' },
     ],
   },
 ]

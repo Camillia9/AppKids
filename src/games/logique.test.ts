@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle,
+  melanger, creerQuestion, lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
   sonsDuNiveau, nouveauxSons, ajouterBonneReponse, DEBUT, BONNES_PAR_MANCHE,
 } from './logique'
 import { sons } from '../data/sons'
@@ -48,6 +48,7 @@ describe('creerQuestion', () => {
 })
 
 const syllabes = sons.filter((s) => s.type === 'syllabe')
+const mots = sons.filter((s) => s.type === 'mot')
 
 describe('jeu des syllabes', () => {
   it('trouve les consonnes et les voyelles à partir des données', () => {
@@ -73,6 +74,13 @@ describe('estVoyelle', () => {
   })
 })
 
+describe('estEmoji', () => {
+  it('reconnaît les images et pas les lettres', () => {
+    for (const e of ['🦙', '🏍️', '🛏️']) expect(estEmoji(e)).toBe(true)
+    for (const t of ['ma', 'é', '+']) expect(estEmoji(t)).toBe(false)
+  })
+})
+
 describe('manches', () => {
   it('au niveau 1, ne garde que les sons de la manche 1', () => {
     const ids = sonsDuNiveau(voyelles, 1).map((s) => s.id)
@@ -92,6 +100,11 @@ describe('manches', () => {
   it('a au moins 3 sons en manche 1 pour chaque type (le jeu affiche 3 cartes)', () => {
     expect(sonsDuNiveau(voyelles, 1).length).toBeGreaterThanOrEqual(3)
     expect(sonsDuNiveau(syllabes, 1).length).toBeGreaterThanOrEqual(3)
+    expect(sonsDuNiveau(mots, 1).length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('a une image pour chaque mot', () => {
+    for (const m of mots) expect(m.emoji).toBeTruthy()
   })
 
   it('le jeu des syllabes commence avec une seule consonne, puis en ajoute', () => {

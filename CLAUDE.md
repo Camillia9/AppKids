@@ -51,11 +51,12 @@ src/
 │   └── Ile.tsx           /:categorieId  colline + cartes de jeu (CarteJeu, Tuile) ; Lumi dit lumi-<id>.m4a
 └── games/
     ├── logique.ts        fonctions pures : melanger, choisirCible, creerQuestion,
-    │                     lettresDisponibles, estBonneSyllabe, estVoyelle,
+    │                     lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
     │                     Progression, DEBUT, BONNES_PAR_MANCHE, sonsDuNiveau, nouveauxSons,
     │                     ajouterBonneReponse ; creerQuestion(sons, precedente?, parmi?)
     ├── logique.test.ts   tests Vitest
-    ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons et /lecture/syllabes : j'entends → je touche la bonne carte
+    ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
+    │                     (si le son a un emoji : carte--mot, image au-dessus du mot)
     └── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), pas dans un useEffect
 ```
 
@@ -76,7 +77,7 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 - Police **Nunito** (700/800/900) installée via `@fontsource/nunito` (fonctionne hors-ligne).
 - Couleurs : voir `styles/theme.css`. Îles : Lecture = sable, Écriture = ciel, Logique = herbe, Dessin = rose.
 - **Consonnes en bleu, voyelles en rouge** partout.
-- Icônes en SVG inline (pas d'emoji dans l'interface finale).
+- Icônes en SVG inline (pas d'emoji dans l'interface finale). Exception validée : les **images des mots** sont des emoji (c'est du contenu, pas de l'interface).
 - Toucher plutôt que glisser-déposer (enfant de 6 ans).
 - Gros boutons (≥ 60 px), pas de survol, zoom et sélection désactivés.
 - **Progression sans fin** (pas de « 3/3 étoiles = fini ») : sur chaque jeu, un badge de niveau (1, 2, 3… sans plafond) + une jauge vers la prochaine nouveauté.
@@ -91,4 +92,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 4. ✅ **Restyler les jeux existants** dans l'ambiance (en-tête avec retour + compteur d'étoiles, cartes crème, Lumi qui félicite).
 5. ✅ **Manches** (au passage de niveau : Lumi annonce, la question suivante porte sur le nouveau son, pause plus longue) : champ `manche` sur chaque son dans `data/sons.ts`, logique dans `logique.ts` (+ tests), sauvegarde de la progression dans `localStorage`, affichage badge + jauge.
 6. ✅ PWA (testée sur iPad, OK). ✅ README recruteurs (captures dans `docs/`, générées avec Chrome headless + progression simulée) ; démo `docs/demo.gif` (convertie avec un script Swift AVFoundation + ImageIO : brew ne peut pas installer ffmpeg sur ce Mac, CLT trop anciens). Puis tests avec le petit frère.
-7. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.
+7. ✅ Jeu des mots (`/lecture/mots`, emoji + mot coloré ; mots en manches : lama/moto/rat, lit/riz, ami). Île : tous les jeux sur une ligne en paysage, 2×2 en portrait.
+8. Plus tard, éventuellement : une 2ᵉ catégorie (Logique ou Écriture), récompenses à collectionner.

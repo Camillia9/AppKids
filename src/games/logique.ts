@@ -49,6 +49,11 @@ export function estVoyelle(lettre: string): boolean {
   return 'aeiouyéèêàâîôû'.includes(lettre.toLowerCase())
 }
 
+// Un emoji (ex. '🦙') ? \p{Extended_Pictographic} = « tout caractère qui est un pictogramme ».
+export function estEmoji(texte: string): boolean {
+  return /\p{Extended_Pictographic}/u.test(texte)
+}
+
 // --- Manches et progression ---
 
 export const BONNES_PAR_MANCHE = 5

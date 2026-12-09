@@ -10,7 +10,7 @@ Une application web pour iPad qui aide un enfant de 6 ans à **apprendre à lire
 
 <p>
   <img src="docs/carte.png" width="49%" alt="La carte d'aventure : Lumi demande « Où partons-nous ? » au-dessus de l'île Lecture">
-  <img src="docs/ile.png" width="49%" alt="L'île Lecture : trois jeux avec leur niveau et leur jauge de progression">
+  <img src="docs/ile.png" width="49%" alt="L'île Lecture : quatre jeux avec leur niveau et leur jauge de progression">
 </p>
 <p>
   <img src="docs/sons.png" width="49%" alt="Le jeu des sons : Lumi dit « Bravo ! » quand la bonne carte est touchée">
@@ -36,6 +36,7 @@ Une app sans aucune consigne écrite. **Tout passe par le son** : l'enfant écou
 | **Les sons** | J'entends « o », je touche la bonne carte parmi trois. |
 | **Les syllabes** | J'entends « mi », je touche « mi » parmi trois. |
 | **Construis** | J'entends « ma », je choisis la consonne **m** puis la voyelle **a**. |
+| **Les mots** | J'entends « moto », je touche la bonne image ; le mot est écrit dessous, en couleurs. |
 
 **Lumi**, une petite étoile, guide l'enfant à voix haute (« Où partons-nous ? », « Choisis un jeu ! »), le félicite (« Bravo ! ») et lui annonce les nouveaux sons.
 
@@ -62,7 +63,7 @@ Le vrai utilisateur a 6 ans et ne sait pas lire. Chaque décision part de là.
 | **Pas de back-end** | La progression est sauvegardée dans le `localStorage` de l'iPad. Pas de compte, et aucune donnée sur l'enfant ne quitte l'appareil. |
 | **Données / logique / affichage séparés** | Le contenu est une simple liste (`data/sons.ts`) : ajouter un son, c'est ajouter une ligne, et les lettres du jeu « Construis » se déduisent toutes seules des données. Les règles (`games/logique.ts`) sont des fonctions pures, faciles à tester. |
 | **React Router** | Une URL par écran (`/`, `/lecture`, `/lecture/sons`…) : le bouton retour fonctionne, et on peut recharger la page sur un jeu. |
-| **Tests Vitest** | 26 tests sur la logique des jeux, le catalogue et la lecture de la sauvegarde. Le build Vercel échoue si un test casse. |
+| **Tests Vitest** | 28 tests sur la logique des jeux, le catalogue et la lecture de la sauvegarde. Le build Vercel échoue si un test casse. |
 | **CSS avec variables** | Les couleurs sont centralisées dans `styles/theme.css`. Chaque île donne sa couleur à toute sa page grâce à des variables CSS héritées : une nouvelle île n'a pas besoin de nouveau CSS. |
 
 **Stack :** React 19 · TypeScript · Vite · React Router · Vitest · Oxlint · vite-plugin-pwa · déploiement continu sur Vercel
@@ -105,6 +106,5 @@ src/
 ## Et ensuite
 
 - Tester l'app avec mon petit frère, et ajuster ce qui ne marche pas pour lui.
-- Un jeu « mots » (j'entends « moto », je touche la bonne image) : les sons sont déjà prêts.
 - Une deuxième île (Logique ou Écriture).
 - Des récompenses à collectionner.

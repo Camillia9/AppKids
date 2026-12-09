@@ -134,13 +134,18 @@ a { color: inherit; text-decoration: none; }
 .page-ile__titre { display: flex; align-items: center; gap: 12px; font-size: 38px; font-weight: 900; }
 .page-ile__titre svg { color: var(--ile); }
 
-/* auto-fit : 3 colonnes en paysage, et ça passe à la ligne tout seul si l'écran est plus étroit */
+/* Paysage : tous les jeux sur UNE ligne (un enfant ne pense pas à faire défiler).
+   Portrait : 2 colonnes. minmax(0, 1fr) = colonnes égales, qui peuvent rétrécir. */
 .page-ile__jeux {
   position: relative;
   margin-top: auto; /* pousse les cartes vers le bas, sur la colline */
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 24px;
+}
+@media (orientation: portrait) {
+  .page-ile__jeux { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Une carte de jeu */
@@ -148,7 +153,7 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 20px;
+  padding: 16px;
   border-radius: var(--rayon-l);
   background: var(--creme);
   color: var(--encre);
@@ -157,7 +162,8 @@ a { color: inherit; text-decoration: none; }
 .carte-jeu:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--ile-ombre); }
 
 .carte-jeu__apercu {
-  height: 200px;
+  min-height: 200px;
+  padding: 8px;
   border-radius: 22px;
   display: flex;
   flex-direction: column;
@@ -172,24 +178,25 @@ a { color: inherit; text-decoration: none; }
   border-radius: 50%;
   background: var(--soleil);
 }
-.carte-jeu__tuiles { display: flex; align-items: center; gap: 10px; }
-.carte-jeu__signe { font-size: 34px; font-weight: 900; opacity: 0.6; }
+.carte-jeu__tuiles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+.carte-jeu__signe { font-size: 24px; font-weight: 900; opacity: 0.6; }
 .carte-jeu__nom { padding-left: 6px; font-size: 32px; font-weight: 900; }
 .carte-jeu__jauge { padding-left: 6px; }
 
 /* Une tuile de lettres (aperçu) */
 .tuile {
-  min-width: 60px; height: 66px;
-  padding: 0 12px;
+  min-width: 46px; height: 58px;
+  padding: 0 7px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--rayon-s);
   background: #fff;
   box-shadow: 0 5px 0 rgb(0 0 0 / 0.1);
-  font-size: 40px;
+  font-size: 34px;
   font-weight: 900;
 }
+.tuile--image { font-size: 34px; }
 
 /* Consonnes en bleu, voyelles en rouge, partout */
 .consonne { color: var(--consonne); }
@@ -288,6 +295,16 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 8px 0 var(--creme-ombre);
   transition: background 0.2s;
 }
+.carte--mot {
+  width: 210px; height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 48px;
+}
+.carte__image { font-size: 96px; line-height: 1.1; }
 .carte:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--creme-ombre); }
 .carte--juste { background: var(--juste); box-shadow: 0 8px 0 var(--juste-ombre); }
 .carte--erreur { background: var(--erreur); box-shadow: 0 8px 0 var(--erreur-ombre); animation: secouer 0.4s; }

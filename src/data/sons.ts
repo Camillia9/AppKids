@@ -34,11 +34,13 @@ export const sons: Son[] = [
   { id: 'ro', texte: 'ro', type: 'syllabe', manche: 4, lettres: ['r', 'o'] },
   { id: 'ru', texte: 'ru', type: 'syllabe', manche: 4, lettres: ['r', 'u'] },
 
-  // Mots (pas encore de jeu)
+  // Mots : un emoji sert d'image (des mots qu'on sait dessiner, faits de syllabes connues)
   { id: 'lama', texte: 'lama', type: 'mot', manche: 1, emoji: '🦙' },
   { id: 'moto', texte: 'moto', type: 'mot', manche: 1, emoji: '🏍️' },
   { id: 'rat',  texte: 'rat',  type: 'mot', manche: 1, emoji: '🐀' },
-  { id: 'ami',  texte: 'ami',  type: 'mot', manche: 1, emoji: '👫' },
+  { id: 'lit',  texte: 'lit',  type: 'mot', manche: 2, emoji: '🛏️' },
+  { id: 'riz',  texte: 'riz',  type: 'mot', manche: 2, emoji: '🍚' },
+  { id: 'ami',  texte: 'ami',  type: 'mot', manche: 3, emoji: '👫' }, // plus dur à reconnaître en image
 ]
 
 export const audioUrl = (son: Son) => `/sounds/${son.id}.m4a`

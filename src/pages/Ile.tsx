@@ -5,6 +5,7 @@ import Icone from '../components/Icone'
 import Jauge from '../components/Jauge'
 import Lettres from '../components/Lettres'
 import Lumi from '../components/Lumi'
+import { estEmoji } from '../games/logique'
 import { chargerProgression } from '../utils/progression'
 
 // Une tuile d'aperçu (ex. « ma »), avec ses lettres colorées.
@@ -14,6 +15,13 @@ function Tuile({ texte }: { texte: string }) {
       <Lettres texte={texte} />
     </span>
   )
+}
+
+// Un élément de l'aperçu : un signe (+ =), une image (emoji) ou une tuile de lettres.
+function ElementApercu({ texte }: { texte: string }) {
+  if (texte === '+' || texte === '=') return <span className="carte-jeu__signe">{texte}</span>
+  if (estEmoji(texte)) return <span className="tuile tuile--image" aria-hidden="true">{texte}</span>
+  return <Tuile texte={texte} />
 }
 
 // La carte d'un jeu : un aperçu (haut-parleur + tuiles d'exemple) et son nom.
@@ -26,13 +34,9 @@ function CarteJeu({ jeu }: { jeu: Jeu }) {
           <Icone nom="ecouter" taille={28} />
         </span>
         <span className="carte-jeu__tuiles">
-          {jeu.apercu.map((t, i) =>
-            t === '+' || t === '=' ? (
-              <span key={i} className="carte-jeu__signe">{t}</span>
-            ) : (
-              <Tuile key={i} texte={t} />
-            ),
-          )}
+          {jeu.apercu.map((t, i) => (
+            <ElementApercu key={i} texte={t} />
+          ))}
         </span>
       </span>
       <span className="carte-jeu__nom">{jeu.nom}</span>

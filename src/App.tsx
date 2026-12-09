@@ -14,6 +14,7 @@ function App() {
         <Route path="/lecture/sons" element={<JeuDesSons jeuId="sons" type="voyelle" />} />
         <Route path="/lecture/syllabes" element={<JeuDesSons jeuId="syllabes" type="syllabe" />} />
         <Route path="/lecture/construire" element={<JeuSyllabes jeuId="construire" />} />
+        <Route path="/lecture/mots" element={<JeuDesSons jeuId="mots" type="mot" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

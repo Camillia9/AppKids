@@ -65,9 +65,10 @@ export default function JeuDesSons({ jeuId, type }: Props) {
   const nouveauSon = gagne && progression.bonnes === 0 && nouveauxSons(sonsDuType, progression.niveau).length > 0
 
   const classe = (son: Son) => {
-    if (gagne && son.id === question.cible.id) return 'carte carte--juste'
-    if (son.id === erreurId) return 'carte carte--erreur'
-    return 'carte'
+    const base = son.emoji ? 'carte carte--mot' : 'carte' // une carte avec image est plus grande
+    if (gagne && son.id === question.cible.id) return `${base} carte--juste`
+    if (son.id === erreurId) return `${base} carte--erreur`
+    return base
   }
 
   return (
@@ -83,7 +84,12 @@ export default function JeuDesSons({ jeuId, type }: Props) {
       <div className="choix">
         {question.choix.map((son) => (
           <button key={son.id} className={classe(son)} onClick={() => repondre(son)}>
-            <Lettres texte={son.texte} />
+            {/* les mots ont une image (emoji) au-dessus du mot écrit */}
+            {son.emoji && <span className="carte__image" aria-hidden="true">{son.emoji}</span>}
+            {/* le <span> regroupe les lettres : sinon chacune serait un élément de la colonne */}
+            <span>
+              <Lettres texte={son.texte} />
+            </span>
           </button>
         ))}
       </div>
