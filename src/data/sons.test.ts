@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { sons } from './sons'
 import { autocollants } from './autocollants'
 import { familles } from './familles'
+import { ALPHABET } from '../games/logique'
 
 // import.meta.glob (une fonction de Vite) liste les fichiers qui correspondent au motif.
 // On ne charge rien : on veut juste leurs noms.
@@ -23,6 +24,10 @@ describe('les fichiers audio', () => {
     const images = familles.flatMap((f) => f.images)
     const manquants = images.filter((i) => !existe(`nom-${i.id}`)).map((i) => i.id)
     expect(manquants).toEqual([])
+  })
+
+  it('existent pour le nom de chaque lettre de l’alphabet', () => {
+    expect(ALPHABET.filter((l) => !existe(`lettre-${l}`))).toEqual([])
   })
 
   it('ont des noms sans accent ni espace', () => {

@@ -294,6 +294,59 @@ export function segmentsTraces(lettre: LettreATracer, nbTouches: number): [Point
   return segments
 }
 
+// --- Île Écriture : majuscule / minuscule ---
+
+export const ALPHABET = [...'abcdefghijklmnopqrstuvwxyz']
+// Les lettres qui ont la même forme en majuscule et en minuscule (C/c, O/o…) : pour commencer
+export const LETTRES_SEMBLABLES = [...'cosvxzuwpk']
+// Des lettres faciles à confondre : aux niveaux difficiles, les mauvaises réponses viennent d'ici
+export const PIEGES = [['b', 'd', 'p', 'q'], ['n', 'm', 'u', 'h'], ['i', 'l', 'j', 't'], ['a', 'o', 'e', 'c'], ['v', 'w', 'y'], ['f', 't', 'r'], ['g', 'q', 'y']]
+
+export interface ReglesMajuscules {
+  lettres: string[]     // les lettres possibles
+  sensAuHasard: boolean // false : on voit la majuscule, on cherche la minuscule ; true : l'un ou l'autre
+  nbChoix: number
+  pieges: boolean       // mauvaises réponses faciles à confondre (b / d / p / q)
+}
+
+export function reglesMajuscules(niveau: number): ReglesMajuscules {
+  if (niveau === 1) return { lettres: LETTRES_SEMBLABLES, sensAuHasard: false, nbChoix: 3, pieges: false }
+  if (niveau === 2) return { lettres: ALPHABET, sensAuHasard: false, nbChoix: 3, pieges: false }
+  if (niveau === 3) return { lettres: ALPHABET, sensAuHasard: true, nbChoix: 3, pieges: true }
+  return { lettres: ALPHABET, sensAuHasard: true, nbChoix: 4, pieges: true }
+}
+
+export interface QuestionMajuscule {
+  lettre: string   // la lettre, en minuscule (pour son nom : lettre-<x>.m4a)
+  modele: string   // ce qu'on voit : « A »
+  reponse: string  // ce qu'on cherche : « a »
+  choix: string[]  // les cartes, toutes dans la même écriture que la réponse
+}
+
+export function creerQuestionMajuscule(niveau: number, precedente?: string): QuestionMajuscule {
+  const { lettres, sensAuHasard, nbChoix, pieges } = reglesMajuscules(niveau)
+  const possibles = lettres.filter((l) => l !== precedente)
+  const lettre = possibles[Math.floor(Math.random() * possibles.length)]
+
+  // On cherche la minuscule (A → a), ou, si le sens est au hasard, parfois la majuscule (a → A)
+  const versMinuscule = !sensAuHasard || Math.random() < 0.5
+  const ecrire = (l: string) => (versMinuscule ? l : l.toUpperCase())
+
+  // Mauvaises réponses : n'importe quelles autres lettres, ou d'abord celles qu'on confond (pièges)
+  const autres = melanger(ALPHABET.filter((l) => l !== lettre))
+  if (pieges) {
+    const voisines = new Set(PIEGES.filter((groupe) => groupe.includes(lettre)).flat())
+    autres.sort((a, b) => Number(voisines.has(b)) - Number(voisines.has(a)))
+  }
+
+  return {
+    lettre,
+    modele: versMinuscule ? lettre.toUpperCase() : lettre,
+    reponse: ecrire(lettre),
+    choix: melanger([lettre, ...autres.slice(0, nbChoix - 1)]).map(ecrire),
+  }
+}
+
 // --- Île Logique : la suite ---
 
 // Les motifs, par palier de difficulté. 'AAB' = 2 fois la même image, puis une autre.

@@ -359,6 +359,8 @@ a { color: inherit; text-decoration: none; }
   line-height: 1;
 }
 
+.consigne-image--lettre { min-width: 120px; justify-content: center; font-size: 80px; }
+
 .jeu__lumi { position: absolute; top: 120px; left: 48px; z-index: 11; /* au-dessus de l'autocollant */ }
 
 .btn-ecouter {

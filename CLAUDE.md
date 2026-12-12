@@ -70,7 +70,8 @@ src/
     │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter,
     │                     reglesIntrus, creerQuestionIntrus (+ intrus.test.ts) ; pairesDuNiveau, creerGrille (+ memoire.test.ts) ;
     │                     reglesDictee, creerQuestionDictee, estBonneDictee, reglesRelier, pointsDansLOrdre,
-    │                     segmentsTraces (+ ecriture.test.ts)
+    │                     segmentsTraces (+ ecriture.test.ts) ; ALPHABET, LETTRES_SEMBLABLES, PIEGES,
+    │                     reglesMajuscules, creerQuestionMajuscule (+ majuscules.test.ts)
     ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
     ├── usePartie.ts      hook commun : progression, étoiles, gagne, erreurId, bonneReponse(questionSuivante), mauvaiseReponse, autocollant
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
@@ -82,6 +83,8 @@ src/
     │                     consigne + mot au 1er mot (state numero), puis le mot seul
     ├── JeuRelier.tsx     /ecriture/relier : SVG (modèle + segmentsTraces) + points = boutons en % ; reglesRelier ;
     │                     sans numéros dès le niveau 4 (1er point clignote, puis seulement après une erreur) ; lettre-<x>.m4a
+    ├── JeuMajuscules.tsx /ecriture/majuscules : reglesMajuscules (lettres semblables → alphabet → 2 sens + PIEGES → 4 cartes) ;
+    │                     lettres NON colorées (la couleur donnerait la réponse) ; lettre-<x>.m4a pour les 26 lettres
     ├── JeuMemoire.tsx    /logique/memoire : pairesDuNiveau (3,4,6,8), creerGrille ; retournees / trouvees ; grille finie = 1 bonne réponse
     │                     chaque carte dit son nom (nom-<id>.m4a de L'intrus), Lumi après DELAI_LUMI
     ├── JeuIntrus.tsx     /logique/intrus : reglesIntrus (3→4 pareils, intrus d'un autre groupe → du même groupe) ;
@@ -131,4 +134,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 11. ✅ L'intrus (3ᵉ jeu Logique).
 12. ✅ Jeu de mémoire (4ᵉ jeu Logique).
 13. ✅ Île Écriture (ciel, icône crayon) : La dictée + Relie les points. Écrire sans glisser (clavier, points à toucher).
-14. Idées : tracer au doigt (refusé pour l'instant : glisser), majuscule/minuscule, retours du petit frère.
+14. ✅ Majuscules (3ᵉ jeu Écriture).
+15. Idées : tracer au doigt (refusé pour l'instant : glisser), retours du petit frère.

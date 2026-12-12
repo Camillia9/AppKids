@@ -54,6 +54,7 @@ export const categories: Categorie[] = [
     jeux: [
       { id: 'dictee', nom: 'La dictée', apercu: ['🦙', 'l', 'a', 'm', 'a'], fond: 'sable' },
       { id: 'relier', nom: 'Relie les points', apercu: ['1', '2', '3', '=', 'l'], fond: 'rose' },
+      { id: 'majuscules', nom: 'Majuscules', apercu: ['A', '=', 'a'], fond: 'herbe' },
     ],
   },
 ]
