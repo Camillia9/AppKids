@@ -36,6 +36,7 @@ src/
 ├── styles/theme.css      design tokens : couleurs, rayons, police
 ├── data/sons.ts          LE CONTENU : sons {id, texte, type, manche, lettres?, emoji?} (type = voyelle/syllabe/mot, ex-« niveau »)
 │                         voyelles manches 1-9 (ou on an oi in eu), syllabes 1-12 (m l r p t n s f v, é, ou), mots 1-7
+│                         mots : syllabes?: découpage écrit (pom-me), pour « Écris le mot »
 ├── data/sons.test.ts     chaque son / autocollant a son .m4a (via import.meta.glob), ids sans accent, uniques
 ├── data/autocollants.ts  24 animaux {id, emoji, nom}, dans l'ordre où on les gagne (ajouter À LA FIN)
 ├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
@@ -60,7 +61,8 @@ src/
     │                     lettresDisponibles, estBonneSyllabe, estVoyelle, estEmoji,
     │                     Progression, DEBUT, BONNES_PAR_MANCHE, sonsDuNiveau, nouveauxSons,
     │                     ajouterBonneReponse ; creerQuestion(sons, { precedente, parmi, nbChoix, proches }) ;
-    │                     ressemblance (lettres communes), reglesLecture (proches ≥ niv 3, 4 cartes ≥ niv 4) ;
+    │                     ressemblance / lettresCommunes, reglesLecture (proches ≥ niv 3, 4 cartes ≥ niv 4) ;
+    │                     reglesEcrire, creerQuestionEcrire, estBonneEcriture (+ ecrire.test.ts) ;
     │                     nombreAutocollants (Σ niveau-1), dernierAutocollant ;
     │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter
     ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
@@ -68,6 +70,7 @@ src/
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
     │                     (si le son a un emoji : carte--mot, image au-dessus du mot)
     ├── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), mécanique propre + CadreJeu
+    ├── JeuEcrire.tsx     /lecture/ecrire : j'entends un mot (+ emoji en consigne) → je pose ses syllabes ; cases = numéros de tuiles
     ├── JeuSuite.tsx      /logique/suite : reglesSuite + creerSuite (cases avec null = « ? », au milieu dès le niveau 4)
     └── JeuCompter.tsx    /logique/compter : reglesCompter (jusqu'à 20, 1 à 3 sortes mélangées) ; « Combien de X ? » (combien-<id>.m4a)
     │                     + consigne image ; seuls les objets cibles sont comptables (nombre-1..20.m4a)
@@ -109,4 +112,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 7. ✅ Jeu des mots (`/lecture/mots`, emoji + mot coloré ; mots en manches : lama/moto/rat, lit/riz, ami). Île : tous les jeux sur une ligne en paysage, 2×2 en portrait.
 8. ✅ Autocollants : un animal par passage de niveau (déduit des niveaux, pas sauvegardé), affiché en grand + Lumi ; album /album (bouton sur la carte). PAUSE_NIVEAU 3,2 s.
 9. ✅ Île Logique (herbe, icône formes) : La suite + Compter. Les îles reçoivent leur Lumi via lumi-<id>.m4a.
-10. Plus tard : d'autres jeux Logique (l'intrus), une île Écriture.
+10. ✅ Écris le mot (5ᵉ jeu Lecture). Île : 5 jeux sur une ligne en paysage, 3 colonnes en portrait.
+11. Plus tard : d'autres jeux Logique (l'intrus), une île Écriture.

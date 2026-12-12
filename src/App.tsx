@@ -4,6 +4,7 @@ import Ile from './pages/Ile'
 import Album from './pages/Album'
 import JeuDesSons from './games/JeuDesSons'
 import JeuSyllabes from './games/JeuSyllabes'
+import JeuEcrire from './games/JeuEcrire'
 import JeuSuite from './games/JeuSuite'
 import JeuCompter from './games/JeuCompter'
 
@@ -19,6 +20,7 @@ function App() {
         <Route path="/lecture/syllabes" element={<JeuDesSons jeuId="syllabes" type="syllabe" />} />
         <Route path="/lecture/construire" element={<JeuSyllabes jeuId="construire" />} />
         <Route path="/lecture/mots" element={<JeuDesSons jeuId="mots" type="mot" />} />
+        <Route path="/lecture/ecrire" element={<JeuEcrire jeuId="ecrire" />} />
         <Route path="/logique/suite" element={<JeuSuite jeuId="suite" />} />
         <Route path="/logique/compter" element={<JeuCompter jeuId="compter" />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -22,8 +22,13 @@ export function choisirCible(sons: Son[], precedente?: Son): Son {
 // Combien deux sons se ressemblent : le nombre de lettres en commun.
 // « ma » et « mi » → 1 (le m) ; « banane » et « ananas » → 2 (a, n) ; « ma » et « ro » → 0.
 export function ressemblance(a: Son, b: Son): number {
-  const lettresDeB = new Set(b.texte)
-  return new Set([...a.texte].filter((l) => lettresDeB.has(l))).size
+  return lettresCommunes(a.texte, b.texte)
+}
+
+// Le nombre de lettres différentes que deux textes ont en commun : « banane » / « ananas » → 2
+export function lettresCommunes(a: string, b: string): number {
+  const lettresDeB = new Set(b)
+  return new Set([...a].filter((l) => lettresDeB.has(l))).size
 }
 
 export interface OptionsQuestion {
@@ -122,6 +127,46 @@ export function nombreAutocollants(progressions: Progression[]): number {
 export function dernierAutocollant<T>(collection: T[], nombre: number): T | null {
   if (nombre < 1 || nombre > collection.length) return null
   return collection[nombre - 1]
+}
+
+// --- Écris le mot ---
+
+export interface ReglesEcrire {
+  maxSyllabes: number // mots de 2 syllabes, puis jusqu'à 3
+  nbIntrus: number    // combien de tuiles en trop (qui ne sont pas dans le mot)
+  proches: boolean    // des tuiles en trop qui ressemblent au mot
+}
+
+export function reglesEcrire(niveau: number): ReglesEcrire {
+  if (niveau === 1) return { maxSyllabes: 2, nbIntrus: 2, proches: false }
+  if (niveau === 2) return { maxSyllabes: 2, nbIntrus: 3, proches: true }
+  if (niveau === 3) return { maxSyllabes: 3, nbIntrus: 3, proches: true }
+  return { maxSyllabes: 3, nbIntrus: 4, proches: true }
+}
+
+export interface QuestionEcrire {
+  mot: Son           // le mot à écrire (on l'entend, on voit son image)
+  syllabes: string[] // la bonne réponse, dans l'ordre : ['to', 'ma', 'te']
+  tuiles: string[]   // les tuiles proposées, mélangées : les syllabes du mot + les intrus
+}
+
+// mots : tous les mots (seuls ceux de 2 syllabes ou plus servent dans ce jeu)
+export function creerQuestionEcrire(mots: Son[], niveau: number, precedent?: Son): QuestionEcrire {
+  const { maxSyllabes, nbIntrus, proches } = reglesEcrire(niveau)
+  const nbSyllabes = (m: Son) => m.syllabes?.length ?? 0
+  const possibles = mots.filter((m) => nbSyllabes(m) >= 2 && nbSyllabes(m) <= maxSyllabes)
+  const mot = choisirCible(possibles, precedent)
+  const syllabes = mot.syllabes ?? []
+
+  // Les intrus : des syllabes des AUTRES mots (chacune une seule fois), pas celles du mot
+  const autres = melanger([...new Set(mots.flatMap((m) => m.syllabes ?? []))].filter((s) => !syllabes.includes(s)))
+  if (proches) autres.sort((a, b) => lettresCommunes(b, mot.texte) - lettresCommunes(a, mot.texte))
+  return { mot, syllabes, tuiles: melanger([...syllabes, ...autres.slice(0, nbIntrus)]) }
+}
+
+// Les syllabes posées dans les cases forment-elles le mot ?
+export function estBonneEcriture(syllabes: string[], ecrit: string[]): boolean {
+  return ecrit.join('') === syllabes.join('')
 }
 
 // --- Île Logique : la suite ---

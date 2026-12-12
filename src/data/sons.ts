@@ -7,6 +7,7 @@ export interface Son {
   manche: number      // à partir de quel niveau ce son apparaît dans les jeux
   lettres?: string[]  // syllabes : les lettres à assembler
   emoji?: string      // mots : l'image associée
+  syllabes?: string[] // mots : le découpage en syllabes écrites (jeu « Écris le mot »)
 }
 
 // Ordre d'apparition : au niveau 1, seulement les sons de la manche 1 ;
@@ -78,25 +79,25 @@ export const sons: Son[] = [
   { id: 'tou', texte: 'tou', type: 'syllabe', manche: 12, lettres: ['t', 'ou'] },
 
   // Mots : un emoji sert d'image (des mots qu'on sait dessiner, faits de syllabes connues)
-  { id: 'lama', texte: 'lama', type: 'mot', manche: 1, emoji: '🦙' },
-  { id: 'moto', texte: 'moto', type: 'mot', manche: 1, emoji: '🏍️' },
+  { id: 'lama', texte: 'lama', type: 'mot', manche: 1, emoji: '🦙', syllabes: ['la', 'ma'] },
+  { id: 'moto', texte: 'moto', type: 'mot', manche: 1, emoji: '🏍️', syllabes: ['mo', 'to'] },
   { id: 'rat',  texte: 'rat',  type: 'mot', manche: 1, emoji: '🐀' },
   { id: 'lit',  texte: 'lit',  type: 'mot', manche: 2, emoji: '🛏️' },
   { id: 'riz',  texte: 'riz',  type: 'mot', manche: 2, emoji: '🍚' },
-  { id: 'ami',  texte: 'ami',  type: 'mot', manche: 3, emoji: '👫' }, // plus dur à reconnaître en image
-  { id: 'velo',   texte: 'vélo',   type: 'mot', manche: 4, emoji: '🚲' },
-  { id: 'robot',  texte: 'robot',  type: 'mot', manche: 4, emoji: '🤖' },
-  { id: 'tomate', texte: 'tomate', type: 'mot', manche: 4, emoji: '🍅' },
-  { id: 'fusee',  texte: 'fusée',  type: 'mot', manche: 5, emoji: '🚀' },
-  { id: 'tulipe', texte: 'tulipe', type: 'mot', manche: 5, emoji: '🌷' },
-  { id: 'sapin',  texte: 'sapin',  type: 'mot', manche: 5, emoji: '🎄' },
-  { id: 'piano',  texte: 'piano',  type: 'mot', manche: 6, emoji: '🎹' },
-  { id: 'salade', texte: 'salade', type: 'mot', manche: 6, emoji: '🥗' },
-  { id: 'lune',   texte: 'lune',   type: 'mot', manche: 6, emoji: '🌙' },
+  { id: 'ami',  texte: 'ami',  type: 'mot', manche: 3, emoji: '👫', syllabes: ['a', 'mi'] }, // plus dur à reconnaître en image
+  { id: 'velo',   texte: 'vélo',   type: 'mot', manche: 4, emoji: '🚲', syllabes: ['vé', 'lo'] },
+  { id: 'robot',  texte: 'robot',  type: 'mot', manche: 4, emoji: '🤖', syllabes: ['ro', 'bot'] },
+  { id: 'tomate', texte: 'tomate', type: 'mot', manche: 4, emoji: '🍅', syllabes: ['to', 'ma', 'te'] },
+  { id: 'fusee',  texte: 'fusée',  type: 'mot', manche: 5, emoji: '🚀', syllabes: ['fu', 'sée'] },
+  { id: 'tulipe', texte: 'tulipe', type: 'mot', manche: 5, emoji: '🌷', syllabes: ['tu', 'li', 'pe'] },
+  { id: 'sapin',  texte: 'sapin',  type: 'mot', manche: 5, emoji: '🎄', syllabes: ['sa', 'pin'] },
+  { id: 'piano',  texte: 'piano',  type: 'mot', manche: 6, emoji: '🎹', syllabes: ['pi', 'a', 'no'] },
+  { id: 'salade', texte: 'salade', type: 'mot', manche: 6, emoji: '🥗', syllabes: ['sa', 'la', 'de'] },
+  { id: 'lune',   texte: 'lune',   type: 'mot', manche: 6, emoji: '🌙', syllabes: ['lu', 'ne'] },
   // banane / ananas / pomme : des mots qui se ressemblent, pour bien écouter
-  { id: 'banane', texte: 'banane', type: 'mot', manche: 7, emoji: '🍌' },
-  { id: 'ananas', texte: 'ananas', type: 'mot', manche: 7, emoji: '🍍' },
-  { id: 'pomme',  texte: 'pomme',  type: 'mot', manche: 7, emoji: '🍎' },
+  { id: 'banane', texte: 'banane', type: 'mot', manche: 7, emoji: '🍌', syllabes: ['ba', 'na', 'ne'] },
+  { id: 'ananas', texte: 'ananas', type: 'mot', manche: 7, emoji: '🍍', syllabes: ['a', 'na', 'nas'] },
+  { id: 'pomme',  texte: 'pomme',  type: 'mot', manche: 7, emoji: '🍎', syllabes: ['pom', 'me'] },
 ]
 
 export const audioUrl = (son: Son) => `/sounds/${son.id}.m4a`

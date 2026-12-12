@@ -31,6 +31,7 @@ export const categories: Categorie[] = [
       { id: 'syllabes', nom: 'Les syllabes', apercu: ['la', 'mi', 'ro'], fond: 'herbe' },
       { id: 'construire', nom: 'Construis', apercu: ['m', '+', 'a', '=', 'ma'], fond: 'rose' },
       { id: 'mots', nom: 'Les mots', apercu: ['🦙', '🏍️', '🐀'], fond: 'sable' },
+      { id: 'ecrire', nom: 'Écris le mot', apercu: ['🦙', 'la', 'ma'], fond: 'ciel' },
     ],
   },
   {
