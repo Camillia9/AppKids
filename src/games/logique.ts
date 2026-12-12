@@ -208,6 +208,19 @@ export function creerQuestionIntrus(familles: Famille[], niveau: number, precede
   return { famille: famille.id, intrus, images: melanger([...pareilles, intrus]) }
 }
 
+// --- Île Logique : le jeu de mémoire ---
+
+// Combien de paires à retrouver : 3, puis 4, 6, et 8 au maximum (16 cartes).
+export function pairesDuNiveau(niveau: number): number {
+  return [3, 4, 6][niveau - 1] ?? 8
+}
+
+// Une grille : chaque image deux fois, le tout mélangé. images = toutes les images possibles.
+export function creerGrille(images: string[], paires: number): string[] {
+  const choisies = melanger(images).slice(0, paires)
+  return melanger([...choisies, ...choisies])
+}
+
 // --- Île Logique : la suite ---
 
 // Les motifs, par palier de difficulté. 'AAB' = 2 fois la même image, puis une autre.

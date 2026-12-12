@@ -499,6 +499,35 @@ a { color: inherit; text-decoration: none; }
 .choix--intrus { flex-wrap: wrap; justify-content: center; }
 .carte--nombre { width: 150px; height: 140px; font-size: 80px; }
 
+/* ---------- Île Logique : le jeu de mémoire ---------- */
+/* Le nombre de colonnes dépend du nombre de cartes : 2 lignes en paysage, plus en portrait */
+.memoire { display: grid; gap: 12px; justify-content: center; }
+.memoire--6  { grid-template-columns: repeat(3, 120px); }
+.memoire--8  { grid-template-columns: repeat(4, 120px); }
+.memoire--12 { grid-template-columns: repeat(6, 120px); }
+.memoire--16 { grid-template-columns: repeat(8, 110px); }
+@media (orientation: portrait) {
+  .memoire--12 { grid-template-columns: repeat(4, 120px); }
+  .memoire--16 { grid-template-columns: repeat(4, 120px); }
+}
+
+.carte-memoire {
+  aspect-ratio: 1; /* carrée : la hauteur suit la largeur de la colonne */
+  border-radius: var(--rayon-m);
+  background: var(--nuit-clair);
+  border: 4px solid var(--soleil); /* le dos des cartes : bleu bordé de jaune */
+  font-size: 64px;
+  line-height: 1;
+}
+.carte-memoire:active { transform: scale(0.94); }
+.carte-memoire--visible { background: var(--creme); animation: retourner 0.25s; }
+.carte-memoire--trouvee { background: var(--juste); border-color: var(--juste-ombre); }
+/* la carte « se retourne » : elle s'aplatit puis revient */
+@keyframes retourner {
+  0%   { transform: scaleX(0.1); }
+  100% { transform: scaleX(1); }
+}
+
 @keyframes secouer {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-12px); }

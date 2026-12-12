@@ -67,7 +67,7 @@ src/
     │                     reglesEcrire, creerQuestionEcrire, estBonneEcriture (+ ecrire.test.ts) ;
     │                     nombreAutocollants (Σ niveau-1), dernierAutocollant ;
     │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter,
-    │                     reglesIntrus, creerQuestionIntrus (+ intrus.test.ts)
+    │                     reglesIntrus, creerQuestionIntrus (+ intrus.test.ts) ; pairesDuNiveau, creerGrille (+ memoire.test.ts)
     ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
     ├── usePartie.ts      hook commun : progression, étoiles, gagne, erreurId, bonneReponse(questionSuivante), mauvaiseReponse, autocollant
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
@@ -75,6 +75,8 @@ src/
     ├── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), mécanique propre + CadreJeu
     ├── JeuEcrire.tsx     /lecture/ecrire : j'entends un mot (+ emoji en consigne) → je pose ses syllabes ; cases = numéros de tuiles
     ├── JeuSuite.tsx      /logique/suite : reglesSuite + creerSuite (cases avec null = « ? », au milieu dès le niveau 4)
+    ├── JeuMemoire.tsx    /logique/memoire : pairesDuNiveau (3,4,6,8), creerGrille ; retournees / trouvees ; grille finie = 1 bonne réponse
+    │                     chaque carte dit son nom (nom-<id>.m4a de L'intrus), Lumi après DELAI_LUMI
     ├── JeuIntrus.tsx     /logique/intrus : reglesIntrus (3→4 pareils, intrus d'un autre groupe → du même groupe) ;
     │                     bonne réponse → nom de l'intrus, puis Lumi après DELAI_LUMI (usePartie + CadreJeu delaiLumi)
     └── JeuCompter.tsx    /logique/compter : reglesCompter (jusqu'à 20, 1 à 3 sortes mélangées) ; « Combien de X ? » (combien-<id>.m4a)
@@ -120,4 +122,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 9. ✅ Île Logique (herbe, icône formes) : La suite + Compter. Les îles reçoivent leur Lumi via lumi-<id>.m4a.
 10. ✅ Écris le mot (5ᵉ jeu Lecture). Île : 5 jeux sur une ligne en paysage, 3 colonnes en portrait.
 11. ✅ L'intrus (3ᵉ jeu Logique).
-12. Plus tard : un jeu de mémoire (Logique), une île Écriture.
+12. ✅ Jeu de mémoire (4ᵉ jeu Logique).
+13. Plus tard : une île Écriture.

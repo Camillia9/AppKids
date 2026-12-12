@@ -43,6 +43,7 @@ export const categories: Categorie[] = [
       { id: 'suite', nom: 'La suite', apercu: ['🍎', '🍌', '🍎', '?'], fond: 'ciel' },
       { id: 'compter', nom: 'Compter', apercu: ['🐟', '🐟', '=', '2'], fond: 'rose' },
       { id: 'intrus', nom: "L'intrus", apercu: ['🐶', '🐱', '🚗'], fond: 'sable' },
+      { id: 'memoire', nom: 'Mémoire', apercu: ['🐶', '❓', '🐶'], fond: 'herbe' },
     ],
   },
 ]
