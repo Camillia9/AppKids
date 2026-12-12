@@ -544,6 +544,19 @@ a { color: inherit; text-decoration: none; }
 .relier__modele { stroke: rgb(248 244 232 / 0.3); stroke-width: 3; stroke-dasharray: 4 4; stroke-linecap: round; }
 .relier__trait { stroke: var(--soleil); stroke-width: 6; stroke-linecap: round; }
 
+/* Trace au doigt : la même zone que « Relie les points », mais on glisse dessus */
+.tracer { touch-action: none; } /* le navigateur ne fait pas défiler / zoomer : on garde le glissé pour nous */
+.tracer__route { fill: none; stroke: rgb(248 244 232 / 0.18); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.tracer__trait { fill: none; stroke: var(--soleil); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.tracer__route--point { fill: rgb(248 244 232 / 0.18); stroke: none; }  /* le point du i */
+.tracer__trait--point { fill: var(--soleil); stroke: none; }
+.tracer__prochaine { fill: var(--creme); stroke: var(--soleil); stroke-width: 2.5; animation: clignoter 1s ease-in-out infinite; } /* crème : visible même sur le trait jaune */
+.tracer__doigt { fill: var(--creme); opacity: 0.8; }
+@keyframes clignoter {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
 /* Un point : un vrai bouton, centré sur sa position grâce aux marges négatives
    (une marge en % se calcule sur la LARGEUR du cadre, comme la taille du point) */
 .point {

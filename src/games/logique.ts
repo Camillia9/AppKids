@@ -1,6 +1,6 @@
 import type { Son } from '../data/sons'
 import type { Famille } from '../data/familles'
-import type { LettreATracer, Point } from '../data/lettres'
+import type { LettreATracer, Point, Trait } from '../data/lettres'
 
 export interface Question {
   cible: Son
@@ -345,6 +345,53 @@ export function creerQuestionMajuscule(niveau: number, precedente?: string): Que
     reponse: ecrire(lettre),
     choix: melanger([lettre, ...autres.slice(0, nbChoix - 1)]).map(ecrire),
   }
+}
+
+// --- Île Écriture : trace au doigt ---
+
+export function reglesTracer(niveau: number): { lettres: string[]; tolerance: number } {
+  return {
+    lettres: reglesRelier(niveau).lettres,       // les mêmes lettres, par paliers
+    tolerance: [16, 14, 12][niveau - 1] ?? 10,   // à quelle distance de la lettre le doigt peut passer
+  }
+}
+
+const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+// Ajoute des points le long d'un trait, tous les `pas` environ : le doigt devra passer près de
+// CHACUN, dans l'ordre. Avec seulement les points d'origine (parfois 33 d'écart), on pourrait couper.
+export function densifier(trait: Trait, pas = 8): Point[] {
+  const points = trait.ferme ? [...trait.points, trait.points[0]] : trait.points // le o revient au départ
+  const resultat: Point[] = [points[0]]
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1]
+    const [x1, y1] = points[i]
+    const morceaux = Math.max(1, Math.ceil(distance(points[i - 1], points[i]) / pas))
+    for (let k = 1; k <= morceaux; k++) {
+      resultat.push([x0 + ((x1 - x0) * k) / morceaux, y0 + ((y1 - y0) * k) / morceaux])
+    }
+  }
+  return resultat
+}
+
+// Le doigt est en `doigt`. Tant qu'il est assez près de la prochaine étape, on avance.
+// On ne regarde QUE la prochaine étape : impossible de sauter un morceau de la lettre.
+export function avancer(etapes: Point[], suivante: number, doigt: Point, tolerance: number): number {
+  let i = suivante
+  while (i < etapes.length && distance(doigt, etapes[i]) <= tolerance) i++
+  return i
+}
+
+// Ce qui est déjà tracé : pour chaque trait, ses étapes atteintes (le début du trait).
+export function partiesTracees(traits: Point[][], progres: number): Point[][] {
+  const parties: Point[][] = []
+  let reste = progres
+  for (const trait of traits) {
+    const atteintes = Math.max(0, Math.min(reste, trait.length))
+    reste -= atteintes
+    if (atteintes > 0) parties.push(trait.slice(0, atteintes))
+  }
+  return parties
 }
 
 // --- Île Logique : la suite ---

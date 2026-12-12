@@ -12,6 +12,7 @@ import JeuMemoire from './games/JeuMemoire'
 import JeuDictee from './games/JeuDictee'
 import JeuRelier from './games/JeuRelier'
 import JeuMajuscules from './games/JeuMajuscules'
+import JeuTracer from './games/JeuTracer'
 
 // Chaque URL correspond à un écran.
 function App() {
@@ -33,6 +34,7 @@ function App() {
         <Route path="/ecriture/dictee" element={<JeuDictee jeuId="dictee" />} />
         <Route path="/ecriture/relier" element={<JeuRelier jeuId="relier" />} />
         <Route path="/ecriture/majuscules" element={<JeuMajuscules jeuId="majuscules" />} />
+        <Route path="/ecriture/tracer" element={<JeuTracer jeuId="tracer" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

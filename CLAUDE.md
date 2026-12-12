@@ -71,7 +71,8 @@ src/
     │                     reglesIntrus, creerQuestionIntrus (+ intrus.test.ts) ; pairesDuNiveau, creerGrille (+ memoire.test.ts) ;
     │                     reglesDictee, creerQuestionDictee, estBonneDictee, reglesRelier, pointsDansLOrdre,
     │                     segmentsTraces (+ ecriture.test.ts) ; ALPHABET, LETTRES_SEMBLABLES, PIEGES,
-    │                     reglesMajuscules, creerQuestionMajuscule (+ majuscules.test.ts)
+    │                     reglesMajuscules, creerQuestionMajuscule (+ majuscules.test.ts) ;
+    │                     reglesTracer, densifier, avancer, partiesTracees (+ tracer.test.ts)
     ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
     ├── usePartie.ts      hook commun : progression, étoiles, gagne, erreurId, bonneReponse(questionSuivante), mauvaiseReponse, autocollant
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
@@ -85,6 +86,8 @@ src/
     │                     sans numéros dès le niveau 4 (1er point clignote, puis seulement après une erreur) ; lettre-<x>.m4a
     ├── JeuMajuscules.tsx /ecriture/majuscules : reglesMajuscules (lettres semblables → alphabet → 2 sens + PIEGES → 4 cartes) ;
     │                     lettres NON colorées (la couleur donnerait la réponse) ; lettre-<x>.m4a pour les 26 lettres
+    ├── JeuTracer.tsx     /ecriture/tracer : pointer events + touch-action none ; densifier / avancer / partiesTracees ;
+    │                     progression dans un useRef (événements plus rapides que les rendus) ; Morceau = rond si 1 point (i)
     ├── JeuMemoire.tsx    /logique/memoire : pairesDuNiveau (3,4,6,8), creerGrille ; retournees / trouvees ; grille finie = 1 bonne réponse
     │                     chaque carte dit son nom (nom-<id>.m4a de L'intrus), Lumi après DELAI_LUMI
     ├── JeuIntrus.tsx     /logique/intrus : reglesIntrus (3→4 pareils, intrus d'un autre groupe → du même groupe) ;
@@ -112,7 +115,7 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 - **Consonnes en bleu, voyelles en rouge** partout.
 - Icônes en SVG inline (pas d'emoji dans l'interface finale). Exception validée : les **images des mots** sont des emoji (c'est du contenu, pas de l'interface).
 - **Consignes qui ne changent pas** (La suite, L'intrus) : dites une seule fois en arrivant dans le jeu, pas à chaque question (lassant), ni après une erreur ; le bouton 🔊 les répète. Une consigne qui porte une info (« Combien de poissons ? ») est redite à chaque question.
-- Toucher plutôt que glisser-déposer (enfant de 6 ans).
+- Toucher plutôt que glisser-déposer (enfant de 6 ans). **Seule exception, choisie par Camillia** : le jeu « Trace au doigt » (le tracé est le geste de l'écriture), avec une détection tolérante (lever le doigt ne fait rien perdre, rien n'est puni).
 - Gros boutons (≥ 60 px), pas de survol, zoom et sélection désactivés.
 - **Difficulté** : Camillia a trouvé les premiers jeux trop simples pour son frère (6 ans). Monter vite : Compter va jusqu'à 20 avec des objets intrus, La suite jusqu'à ABCD avec « ? » au milieu ; Lecture : beaucoup plus de contenu, réponses « proches » dès le niveau 3, 4 cartes dès le niveau 4.
 - **Progression sans fin** (pas de « 3/3 étoiles = fini ») : sur chaque jeu, un badge de niveau (1, 2, 3… sans plafond) + une jauge vers la prochaine nouveauté.
@@ -135,4 +138,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 12. ✅ Jeu de mémoire (4ᵉ jeu Logique).
 13. ✅ Île Écriture (ciel, icône crayon) : La dictée + Relie les points. Écrire sans glisser (clavier, points à toucher).
 14. ✅ Majuscules (3ᵉ jeu Écriture).
-15. Idées : tracer au doigt (refusé pour l'instant : glisser), retours du petit frère.
+15. ✅ Trace au doigt (4ᵉ jeu Écriture). Vérifié avec un vrai glissé (Chrome piloté par le protocole DevTools, script hors projet).
+16. Idées : retours du petit frère.

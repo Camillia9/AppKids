@@ -52,9 +52,10 @@ export const categories: Categorie[] = [
     couleur: 'ciel',
     icone: 'crayon',
     jeux: [
-      { id: 'dictee', nom: 'La dictée', apercu: ['🦙', 'l', 'a', 'm', 'a'], fond: 'sable' },
+      { id: 'dictee', nom: 'La dictée', apercu: ['🦙', '=', 'lama'], fond: 'sable' },
       { id: 'relier', nom: 'Relie les points', apercu: ['1', '2', '3', '=', 'l'], fond: 'rose' },
       { id: 'majuscules', nom: 'Majuscules', apercu: ['A', '=', 'a'], fond: 'herbe' },
+      { id: 'tracer', nom: 'Trace au doigt', apercu: ['👆', '=', 'l'], fond: 'ciel' },
     ],
   },
 ]

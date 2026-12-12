@@ -43,6 +43,7 @@ Les jeux sont rangés sur des **îles**, reliées sur une carte d'aventure.
 | Logique | **La suite** | 🍎🍌🍎🍌🍎 ? → je touche l'image qui manque. Les motifs se compliquent (AB → ABC → ABCD…), puis le « ? » peut être au milieu. |
 | Écriture | **La dictée** | J'entends « lama » (et je vois 🦙), je l'écris lettre par lettre sur un clavier : des syllabes d'abord, puis des mots de plus en plus longs. |
 | Écriture | **Relie les points** | Une lettre en pointillés : je touche les points dans l'ordre, le trait se dessine (le sens du tracé). Plus haut, sans les numéros. |
+| Écriture | **Trace au doigt** | Je trace la lettre en glissant le doigt sur une « route » ; il faut passer près de chaque morceau, dans l'ordre. De plus en plus précis avec les niveaux. |
 | Écriture | **Majuscules** | Je vois « A », je touche « a » (puis l'inverse), et j'entends le nom de la lettre. Plus haut, des pièges : b / d / p / q. |
 | Logique | **L'intrus** | 🐶🐱🐭🚗 : je touche celui qui n'est pas de la même famille, et j'entends son nom (« voiture ! »). Plus haut, l'intrus est proche (une carotte parmi des fruits, un lapin parmi des poissons). |
 | Logique | **Mémoire** | Des cartes face cachée : j'en retourne deux, chacune dit son nom ; je retrouve les paires (de 3 à 8 paires). |
@@ -73,12 +74,12 @@ Le vrai utilisateur a 6 ans et ne sait pas lire. Chaque décision part de là.
 
 | Choix | Pourquoi |
 |---|---|
-| **Écrire sans glisser** | Pour un enfant de 6 ans, toucher est plus fiable que glisser. L'écriture passe donc par un clavier (la dictée) et par des points à toucher dans l'ordre (le sens du tracé), plutôt que par un tracé au doigt. |
-| **PWA** plutôt qu'une app native | Pas d'App Store ni de compte développeur : une URL suffit. Installée sur l'écran d'accueil, elle s'ouvre en plein écran et marche **hors-ligne** (le service worker met en cache le code, la police et les 225 sons). |
+| **Toucher d'abord, glisser ensuite** | Pour un enfant de 6 ans, toucher est plus fiable que glisser : presque tous les jeux se jouent au toucher, et l'écriture commence par un clavier (la dictée) et des points à toucher dans l'ordre. Le tracé au doigt vient ensuite, comme une étape plus difficile, avec une détection **tolérante** : lever le doigt ne fait rien perdre, et rien n'est puni. |
+| **PWA** plutôt qu'une app native | Pas d'App Store ni de compte développeur : une URL suffit. Installée sur l'écran d'accueil, elle s'ouvre en plein écran et marche **hors-ligne** (le service worker met en cache le code, la police et les 226 sons). |
 | **Pas de back-end** | La progression est sauvegardée dans le `localStorage` de l'iPad. Pas de compte, et aucune donnée sur l'enfant ne quitte l'appareil. Les autocollants ne sont même pas sauvegardés : leur nombre se **déduit** des niveaux (un par niveau passé). |
 | **Données / logique / affichage séparés** | Le contenu est une simple liste (`data/sons.ts`) : ajouter un son, c'est ajouter une ligne, et les lettres du jeu « Construis » se déduisent toutes seules des données. Les règles (`games/logique.ts`) sont des fonctions pures, faciles à tester. |
 | **React Router** | Une URL par écran (`/`, `/lecture`, `/lecture/sons`…) : le bouton retour fonctionne, et on peut recharger la page sur un jeu. |
-| **Tests Vitest** | 124 tests sur la logique des jeux, le catalogue, les autocollants, la lecture de la sauvegarde, et la présence de **chaque fichier audio** (un son oublié = un test rouge, pas un bouton muet). Le build Vercel échoue si un test casse. |
+| **Tests Vitest** | 129 tests sur la logique des jeux, le catalogue, les autocollants, la lecture de la sauvegarde, et la présence de **chaque fichier audio** (un son oublié = un test rouge, pas un bouton muet). Le build Vercel échoue si un test casse. |
 | **CSS avec variables** | Les couleurs sont centralisées dans `styles/theme.css`. Chaque île donne sa couleur à toute sa page grâce à des variables CSS héritées : une nouvelle île n'a pas besoin de nouveau CSS. |
 
 **Stack :** React 19 · TypeScript · Vite · React Router · Vitest · Oxlint · vite-plugin-pwa · déploiement continu sur Vercel
