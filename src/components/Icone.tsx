@@ -19,6 +19,13 @@ const traces: Record<NomIcone, ReactNode> = {
     </>
   ),
   retour: <path d="M15 5l-7 7 7 7" />,
+  // l'île Écriture : un crayon
+  crayon: (
+    <>
+      <path d="M4 20l1-5L16 4l4 4L9 19z" />
+      <path d="M14 6l4 4" />
+    </>
+  ),
   // l'île Logique : un carré, un rond, un triangle, un carré arrondi
   formes: (
     <>

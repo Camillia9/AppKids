@@ -2,7 +2,7 @@
 // Ajouter un jeu à une île = ajouter une ligne ici (+ sa route dans App.tsx).
 
 export type Couleur = 'sable' | 'ciel' | 'herbe' | 'rose' // noms des variables de theme.css
-export type Icone = 'livre' | 'formes'
+export type Icone = 'livre' | 'formes' | 'crayon'
 
 export interface Jeu {
   id: string        // morceau d'URL : /lecture/<id>
@@ -44,6 +44,16 @@ export const categories: Categorie[] = [
       { id: 'compter', nom: 'Compter', apercu: ['🐟', '🐟', '=', '2'], fond: 'rose' },
       { id: 'intrus', nom: "L'intrus", apercu: ['🐶', '🐱', '🚗'], fond: 'sable' },
       { id: 'memoire', nom: 'Mémoire', apercu: ['🐶', '❓', '🐶'], fond: 'herbe' },
+    ],
+  },
+  {
+    id: 'ecriture',
+    nom: 'Écriture',
+    couleur: 'ciel',
+    icone: 'crayon',
+    jeux: [
+      { id: 'dictee', nom: 'La dictée', apercu: ['🦙', 'l', 'a', 'm', 'a'], fond: 'sable' },
+      { id: 'relier', nom: 'Relie les points', apercu: ['1', '2', '3', '=', 'l'], fond: 'rose' },
     ],
   },
 ]

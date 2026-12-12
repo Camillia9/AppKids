@@ -1,5 +1,6 @@
 import type { Son } from '../data/sons'
 import type { Famille } from '../data/familles'
+import type { LettreATracer, Point } from '../data/lettres'
 
 export interface Question {
   cible: Son
@@ -219,6 +220,78 @@ export function pairesDuNiveau(niveau: number): number {
 export function creerGrille(images: string[], paires: number): string[] {
   const choisies = melanger(images).slice(0, paires)
   return melanger([...choisies, ...choisies])
+}
+
+// --- Île Écriture : la dictée ---
+
+export interface ReglesDictee {
+  type: 'syllabe' | 'mot' // des syllabes au début, puis des mots
+  maxLettres: number      // la longueur maximale de ce qu'on écrit
+  nbIntrus: number        // touches en trop sur le clavier
+}
+
+export function reglesDictee(niveau: number): ReglesDictee {
+  if (niveau === 1) return { type: 'syllabe', maxLettres: 2, nbIntrus: 2 }
+  if (niveau === 2) return { type: 'mot', maxLettres: 4, nbIntrus: 3 }
+  if (niveau === 3) return { type: 'mot', maxLettres: 5, nbIntrus: 4 }
+  return { type: 'mot', maxLettres: 99, nbIntrus: 5 }
+}
+
+export interface QuestionDictee {
+  son: Son          // ce qu'on entend et qu'on doit écrire
+  touches: string[] // le clavier : les lettres du mot (une fois chacune) + des intrus, mélangées
+}
+
+const LETTRES_INTRUSES = [...'aeioulmnprstvbdfé']
+
+export function creerQuestionDictee(sons: Son[], niveau: number, precedent?: Son): QuestionDictee {
+  const { type, maxLettres, nbIntrus } = reglesDictee(niveau)
+  const possibles = sons.filter(
+    (s) =>
+      s.type === type &&
+      [...s.texte].length <= maxLettres &&
+      (type === 'mot' || s.manche <= 4), // syllabes : les plus simples (m, l, r)
+  )
+  const son = choisirCible(possibles, precedent)
+  const lettresDuMot = [...new Set(son.texte)] // « pomme » → p, o, m, e (une touche sert plusieurs fois)
+  const intrus = melanger(LETTRES_INTRUSES.filter((l) => !lettresDuMot.includes(l))).slice(0, nbIntrus)
+  return { son, touches: melanger([...lettresDuMot, ...intrus]) }
+}
+
+export function estBonneDictee(texte: string, tape: string[]): boolean {
+  return tape.join('') === texte
+}
+
+// --- Île Écriture : relie les points ---
+
+export function reglesRelier(niveau: number): { lettres: string[]; numeros: boolean } {
+  const palier1 = ['l', 'i', 'o', 'c']
+  const palier2 = [...palier1, 'u', 'v', 'n', 'r']
+  const palier3 = [...palier2, 'a', 'e', 'd', 'b']
+  if (niveau === 1) return { lettres: palier1, numeros: true }
+  if (niveau === 2) return { lettres: palier2, numeros: true }
+  if (niveau === 3) return { lettres: palier3, numeros: true }
+  return { lettres: palier3, numeros: false } // sans numéros : il faut connaître le sens du tracé
+}
+
+// Tous les points d'une lettre, dans l'ordre où on les touche (trait après trait)
+export function pointsDansLOrdre(lettre: LettreATracer): Point[] {
+  return lettre.traits.flatMap((t) => t.points)
+}
+
+// Les traits déjà dessinés après `nbTouches` points touchés.
+// On relie les points d'un même trait (pas le dernier d'un trait au premier du suivant : on lève le crayon).
+export function segmentsTraces(lettre: LettreATracer, nbTouches: number): [Point, Point][] {
+  const segments: [Point, Point][] = []
+  let reste = nbTouches
+  for (const trait of lettre.traits) {
+    const faits = Math.max(0, Math.min(reste, trait.points.length))
+    reste -= faits
+    for (let i = 1; i < faits; i++) segments.push([trait.points[i - 1], trait.points[i]])
+    // Un trait fermé (le o) : quand il est fini, on revient au point de départ
+    if (trait.ferme && faits === trait.points.length) segments.push([trait.points[faits - 1], trait.points[0]])
+  }
+  return segments
 }
 
 // --- Île Logique : la suite ---

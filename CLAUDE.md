@@ -41,6 +41,7 @@ src/
 ├── data/autocollants.ts  24 animaux {id, emoji, nom}, dans l'ordre où on les gagne (ajouter À LA FIN)
 ├── data/familles.ts      familles d'images de L'intrus {id, groupe, images: {emoji, id, nom}[]} (groupe = familles proches) ;
 │                         son du nom : nom-<id>.m4a ; imageDe(emoji)
+├── data/lettres.ts       tracés de « Relie les points » : {lettre, traits: {points: [x,y][], ferme?}[]} (écart mini 14, testé)
 ├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
 ├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
 ├── utils/progression.ts  localStorage « lis-avec-moi:progression » {jeuId: {niveau, bonnes}}, lireSauvegarde (+ tests), useProgression, compterAutocollants(jeuId?, enCours?)
@@ -67,7 +68,9 @@ src/
     │                     reglesEcrire, creerQuestionEcrire, estBonneEcriture (+ ecrire.test.ts) ;
     │                     nombreAutocollants (Σ niveau-1), dernierAutocollant ;
     │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter,
-    │                     reglesIntrus, creerQuestionIntrus (+ intrus.test.ts) ; pairesDuNiveau, creerGrille (+ memoire.test.ts)
+    │                     reglesIntrus, creerQuestionIntrus (+ intrus.test.ts) ; pairesDuNiveau, creerGrille (+ memoire.test.ts) ;
+    │                     reglesDictee, creerQuestionDictee, estBonneDictee, reglesRelier, pointsDansLOrdre,
+    │                     segmentsTraces (+ ecriture.test.ts)
     ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
     ├── usePartie.ts      hook commun : progression, étoiles, gagne, erreurId, bonneReponse(questionSuivante), mauvaiseReponse, autocollant
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
@@ -75,6 +78,10 @@ src/
     ├── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), mécanique propre + CadreJeu
     ├── JeuEcrire.tsx     /lecture/ecrire : j'entends un mot (+ emoji en consigne) → je pose ses syllabes ; cases = numéros de tuiles
     ├── JeuSuite.tsx      /logique/suite : reglesSuite + creerSuite (cases avec null = « ? », au milieu dès le niveau 4)
+    ├── JeuDictee.tsx     /ecriture/dictee : reglesDictee (syllabes → mots ≤4, ≤5, tous) ; clavier = lettres uniques + intrus ;
+    │                     consigne + mot au 1er mot (state numero), puis le mot seul
+    ├── JeuRelier.tsx     /ecriture/relier : SVG (modèle + segmentsTraces) + points = boutons en % ; reglesRelier ;
+    │                     sans numéros dès le niveau 4 (1er point clignote, puis seulement après une erreur) ; lettre-<x>.m4a
     ├── JeuMemoire.tsx    /logique/memoire : pairesDuNiveau (3,4,6,8), creerGrille ; retournees / trouvees ; grille finie = 1 bonne réponse
     │                     chaque carte dit son nom (nom-<id>.m4a de L'intrus), Lumi après DELAI_LUMI
     ├── JeuIntrus.tsx     /logique/intrus : reglesIntrus (3→4 pareils, intrus d'un autre groupe → du même groupe) ;
@@ -123,4 +130,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 10. ✅ Écris le mot (5ᵉ jeu Lecture). Île : 5 jeux sur une ligne en paysage, 3 colonnes en portrait.
 11. ✅ L'intrus (3ᵉ jeu Logique).
 12. ✅ Jeu de mémoire (4ᵉ jeu Logique).
-13. Plus tard : une île Écriture.
+13. ✅ Île Écriture (ciel, icône crayon) : La dictée + Relie les points. Écrire sans glisser (clavier, points à toucher).
+14. Idées : tracer au doigt (refusé pour l'instant : glisser), majuscule/minuscule, retours du petit frère.

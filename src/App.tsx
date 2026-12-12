@@ -9,6 +9,8 @@ import JeuSuite from './games/JeuSuite'
 import JeuCompter from './games/JeuCompter'
 import JeuIntrus from './games/JeuIntrus'
 import JeuMemoire from './games/JeuMemoire'
+import JeuDictee from './games/JeuDictee'
+import JeuRelier from './games/JeuRelier'
 
 // Chaque URL correspond à un écran.
 function App() {
@@ -27,6 +29,8 @@ function App() {
         <Route path="/logique/compter" element={<JeuCompter jeuId="compter" />} />
         <Route path="/logique/intrus" element={<JeuIntrus jeuId="intrus" />} />
         <Route path="/logique/memoire" element={<JeuMemoire jeuId="memoire" />} />
+        <Route path="/ecriture/dictee" element={<JeuDictee jeuId="dictee" />} />
+        <Route path="/ecriture/relier" element={<JeuRelier jeuId="relier" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
