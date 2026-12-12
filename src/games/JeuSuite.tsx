@@ -21,15 +21,16 @@ export default function JeuSuite({ jeuId }: { jeuId: string }) {
   const partie = usePartie(jeuId)
   const [question, setQuestion] = useState(() => nouvelleSuite(partie.progression.niveau))
 
-  // Lumi redit la consigne à chaque nouvelle suite
+  // La consigne est dite UNE fois, en arrivant dans le jeu (la répéter à chaque question devient lassant).
+  // [] = pas de dépendances : l'effet ne se lance qu'au premier affichage. Le bouton 🔊 permet de la réécouter.
   useEffect(() => {
     jouerSon(CONSIGNE)
-  }, [question])
+  }, [])
 
   const repondre = (image: string) => {
     if (partie.gagne) return
     if (image !== question.reponse) {
-      partie.mauvaiseReponse(image, () => jouerSon(CONSIGNE))
+      partie.mauvaiseReponse(image) // la carte tremble (sans répéter la consigne)
       return
     }
     partie.bonneReponse((niveau) => setQuestion(nouvelleSuite(niveau)))

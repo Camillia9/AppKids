@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { sons } from './sons'
 import { autocollants } from './autocollants'
+import { familles } from './familles'
 
 // import.meta.glob (une fonction de Vite) liste les fichiers qui correspondent au motif.
 // On ne charge rien : on veut juste leurs noms.
@@ -15,6 +16,12 @@ describe('les fichiers audio', () => {
 
   it('existent pour chaque nom d’autocollant', () => {
     const manquants = autocollants.filter((a) => !existe(`animal-${a.id}`)).map((a) => a.id)
+    expect(manquants).toEqual([])
+  })
+
+  it('existent pour chaque image du jeu L’intrus (son nom)', () => {
+    const images = familles.flatMap((f) => f.images)
+    const manquants = images.filter((i) => !existe(`nom-${i.id}`)).map((i) => i.id)
     expect(manquants).toEqual([])
   })
 

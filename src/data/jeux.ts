@@ -42,6 +42,7 @@ export const categories: Categorie[] = [
     jeux: [
       { id: 'suite', nom: 'La suite', apercu: ['🍎', '🍌', '🍎', '?'], fond: 'ciel' },
       { id: 'compter', nom: 'Compter', apercu: ['🐟', '🐟', '=', '2'], fond: 'rose' },
+      { id: 'intrus', nom: "L'intrus", apercu: ['🐶', '🐱', '🚗'], fond: 'sable' },
     ],
   },
 ]

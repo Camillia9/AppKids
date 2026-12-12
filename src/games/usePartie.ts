@@ -12,7 +12,9 @@ const PAUSE_ERREUR = 500 // le temps que la carte tremble
 // Hook maison : tout ce qui est COMMUN aux jeux « je touche la bonne réponse »
 // (étoiles, progression, pauses, autocollant). Chaque jeu ne garde que ce qui lui est propre :
 // sa question, et comment fabriquer la suivante.
-export function usePartie(jeuId: string) {
+// delaiLumi : si le jeu joue un son à la bonne réponse (L'intrus dit le nom de l'image),
+// Lumi attend avant de parler, et la pause s'allonge d'autant pour que rien ne soit coupé.
+export function usePartie(jeuId: string, { delaiLumi = 0 } = {}) {
   const [progression, setProgression] = useProgression(jeuId)
   const [gagne, setGagne] = useState(false)
   const [erreurId, setErreurId] = useState<string | null>(null)
@@ -29,7 +31,7 @@ export function usePartie(jeuId: string) {
     setTimeout(() => {
       questionSuivante(suivante.niveau, passe)
       setGagne(false)
-    }, passe ? PAUSE_NIVEAU : PAUSE)
+    }, (passe ? PAUSE_NIVEAU : PAUSE) + delaiLumi)
   }
 
   // Mauvaise réponse : la carte `id` tremble, puis `ensuite` (ex. refaire écouter la consigne).

@@ -1,4 +1,5 @@
 import type { Son } from '../data/sons'
+import type { Famille } from '../data/familles'
 
 export interface Question {
   cible: Son
@@ -167,6 +168,44 @@ export function creerQuestionEcrire(mots: Son[], niveau: number, precedent?: Son
 // Les syllabes posées dans les cases forment-elles le mot ?
 export function estBonneEcriture(syllabes: string[], ecrit: string[]): boolean {
   return ecrit.join('') === syllabes.join('')
+}
+
+// --- Île Logique : l'intrus ---
+
+export interface ReglesIntrus {
+  nbPareils: number // combien d'images de la même famille (+ 1 intrus)
+  proche: boolean   // l'intrus vient-il d'une famille du MÊME groupe (plus difficile) ?
+}
+
+export function reglesIntrus(niveau: number): ReglesIntrus {
+  if (niveau === 1) return { nbPareils: 3, proche: false }
+  if (niveau === 2) return { nbPareils: 4, proche: false }
+  if (niveau === 3) return { nbPareils: 3, proche: true }
+  return { nbPareils: 4, proche: true }
+}
+
+export interface QuestionIntrus {
+  famille: string  // l'id de la famille des images « pareilles »
+  intrus: string   // l'emoji à trouver
+  images: string[] // tous les emoji, mélangés
+}
+
+export function creerQuestionIntrus(familles: Famille[], niveau: number, precedente?: string): QuestionIntrus {
+  const { nbPareils, proche } = reglesIntrus(niveau)
+  const memeGroupe = (a: Famille, b: Famille) => a.groupe === b.groupe && a.id !== b.id
+
+  // Si l'intrus doit être proche, la famille doit avoir au moins une « voisine » dans son groupe
+  let possibles = familles.filter((f) => f.id !== precedente)
+  if (proche) possibles = possibles.filter((f) => familles.some((g) => memeGroupe(f, g)))
+  const famille = possibles[Math.floor(Math.random() * possibles.length)]
+
+  // D'où vient l'intrus : du même groupe (proche) ou d'un autre groupe (facile à repérer)
+  const sources = familles.filter((g) => (proche ? memeGroupe(famille, g) : g.groupe !== famille.groupe))
+  const source = sources[Math.floor(Math.random() * sources.length)]
+  const intrus = source.images[Math.floor(Math.random() * source.images.length)].emoji
+
+  const pareilles = melanger(famille.images).slice(0, nbPareils).map((image) => image.emoji)
+  return { famille: famille.id, intrus, images: melanger([...pareilles, intrus]) }
 }
 
 // --- Île Logique : la suite ---

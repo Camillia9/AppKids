@@ -41,6 +41,7 @@ Les jeux sont rangés sur des **îles**, reliées sur une carte d'aventure.
 | Lecture | **Les mots** | J'entends « moto », je touche la bonne image (18 mots) ; le mot est écrit dessous, en couleurs. |
 | Lecture | **Écris le mot** | J'entends « tomate » et je vois 🍅 : je pose les syllabes dans l'ordre, to + ma + te, parmi des syllabes intruses. |
 | Logique | **La suite** | 🍎🍌🍎🍌🍎 ? → je touche l'image qui manque. Les motifs se compliquent (AB → ABC → ABCD…), puis le « ? » peut être au milieu. |
+| Logique | **L'intrus** | 🐶🐱🐭🚗 : je touche celui qui n'est pas de la même famille, et j'entends son nom (« voiture ! »). Plus haut, l'intrus est proche (une carotte parmi des fruits, un lapin parmi des poissons). |
 | Logique | **Compter** | « Combien de poissons ? » → je touche le bon nombre, jusqu'à **20**, puis parmi d'autres objets à ne pas compter. Toucher un objet le compte à voix haute. |
 
 **Lumi**, une petite étoile, guide l'enfant à voix haute (« Où partons-nous ? », « Choisis un jeu ! »), le félicite (« Bravo ! ») et lui annonce les nouveaux sons.
@@ -72,7 +73,7 @@ Le vrai utilisateur a 6 ans et ne sait pas lire. Chaque décision part de là.
 | **Pas de back-end** | La progression est sauvegardée dans le `localStorage` de l'iPad. Pas de compte, et aucune donnée sur l'enfant ne quitte l'appareil. Les autocollants ne sont même pas sauvegardés : leur nombre se **déduit** des niveaux (un par niveau passé). |
 | **Données / logique / affichage séparés** | Le contenu est une simple liste (`data/sons.ts`) : ajouter un son, c'est ajouter une ligne, et les lettres du jeu « Construis » se déduisent toutes seules des données. Les règles (`games/logique.ts`) sont des fonctions pures, faciles à tester. |
 | **React Router** | Une URL par écran (`/`, `/lecture`, `/lecture/sons`…) : le bouton retour fonctionne, et on peut recharger la page sur un jeu. |
-| **Tests Vitest** | 73 tests sur la logique des jeux, le catalogue, les autocollants, la lecture de la sauvegarde, et la présence de **chaque fichier audio** (un son oublié = un test rouge, pas un bouton muet). Le build Vercel échoue si un test casse. |
+| **Tests Vitest** | 84 tests sur la logique des jeux, le catalogue, les autocollants, la lecture de la sauvegarde, et la présence de **chaque fichier audio** (un son oublié = un test rouge, pas un bouton muet). Le build Vercel échoue si un test casse. |
 | **CSS avec variables** | Les couleurs sont centralisées dans `styles/theme.css`. Chaque île donne sa couleur à toute sa page grâce à des variables CSS héritées : une nouvelle île n'a pas besoin de nouveau CSS. |
 
 **Stack :** React 19 · TypeScript · Vite · React Router · Vitest · Oxlint · vite-plugin-pwa · déploiement continu sur Vercel
@@ -116,4 +117,4 @@ src/
 ## Et ensuite
 
 - Tester l'app avec mon petit frère, et ajuster ce qui ne marche pas pour lui.
-- De nouveaux jeux sur l'île Logique (l'intrus…), et une île Écriture.
+- De nouveaux jeux sur l'île Logique (un jeu de mémoire…), et une île Écriture.

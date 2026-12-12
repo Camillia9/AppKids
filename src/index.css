@@ -495,6 +495,8 @@ a { color: inherit; text-decoration: none; }
   font-size: 20px;
   font-weight: 900;
 }
+/* L'intrus : jusqu'à 5 cartes ; elles passent à la ligne si l'écran est étroit (portrait) */
+.choix--intrus { flex-wrap: wrap; justify-content: center; }
 .carte--nombre { width: 150px; height: 140px; font-size: 80px; }
 
 @keyframes secouer {

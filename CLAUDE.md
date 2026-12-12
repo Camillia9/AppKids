@@ -37,8 +37,10 @@ src/
 ├── data/sons.ts          LE CONTENU : sons {id, texte, type, manche, lettres?, emoji?} (type = voyelle/syllabe/mot, ex-« niveau »)
 │                         voyelles manches 1-9 (ou on an oi in eu), syllabes 1-12 (m l r p t n s f v, é, ou), mots 1-7
 │                         mots : syllabes?: découpage écrit (pom-me), pour « Écris le mot »
-├── data/sons.test.ts     chaque son / autocollant a son .m4a (via import.meta.glob), ids sans accent, uniques
+├── data/sons.test.ts     chaque son / autocollant / image de L'intrus a son .m4a (via import.meta.glob), ids sans accent, uniques
 ├── data/autocollants.ts  24 animaux {id, emoji, nom}, dans l'ordre où on les gagne (ajouter À LA FIN)
+├── data/familles.ts      familles d'images de L'intrus {id, groupe, images: {emoji, id, nom}[]} (groupe = familles proches) ;
+│                         son du nom : nom-<id>.m4a ; imageDe(emoji)
 ├── data/jeux.ts          LE CATALOGUE : catégories (id, nom, couleur, icône, jeux{id, nom, apercu[], fond}) (+ tests)
 ├── utils/audio.ts        un seul lecteur Audio partagé, débloqué au 1er toucher (iOS)
 ├── utils/progression.ts  localStorage « lis-avec-moi:progression » {jeuId: {niveau, bonnes}}, lireSauvegarde (+ tests), useProgression, compterAutocollants(jeuId?, enCours?)
@@ -64,7 +66,8 @@ src/
     │                     ressemblance / lettresCommunes, reglesLecture (proches ≥ niv 3, 4 cartes ≥ niv 4) ;
     │                     reglesEcrire, creerQuestionEcrire, estBonneEcriture (+ ecrire.test.ts) ;
     │                     nombreAutocollants (Σ niveau-1), dernierAutocollant ;
-    │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter
+    │                     MOTIFS_PAR_PALIER, reglesSuite, creerSuite, reglesCompter, creerQuestionCompter,
+    │                     reglesIntrus, creerQuestionIntrus (+ intrus.test.ts)
     ├── logique.test.ts   tests Vitest (+ logiqueIle.test.ts : suite et compter)
     ├── usePartie.ts      hook commun : progression, étoiles, gagne, erreurId, bonneReponse(questionSuivante), mauvaiseReponse, autocollant
     ├── JeuDesSons.tsx    props jeuId + type ; /lecture/sons, /lecture/syllabes, /lecture/mots : j'entends → je touche la bonne carte
@@ -72,6 +75,8 @@ src/
     ├── JeuSyllabes.tsx   prop jeuId ; /lecture/construire : vérification dans le clic (remplir), mécanique propre + CadreJeu
     ├── JeuEcrire.tsx     /lecture/ecrire : j'entends un mot (+ emoji en consigne) → je pose ses syllabes ; cases = numéros de tuiles
     ├── JeuSuite.tsx      /logique/suite : reglesSuite + creerSuite (cases avec null = « ? », au milieu dès le niveau 4)
+    ├── JeuIntrus.tsx     /logique/intrus : reglesIntrus (3→4 pareils, intrus d'un autre groupe → du même groupe) ;
+    │                     bonne réponse → nom de l'intrus, puis Lumi après DELAI_LUMI (usePartie + CadreJeu delaiLumi)
     └── JeuCompter.tsx    /logique/compter : reglesCompter (jusqu'à 20, 1 à 3 sortes mélangées) ; « Combien de X ? » (combien-<id>.m4a)
     │                     + consigne image ; seuls les objets cibles sont comptables (nombre-1..20.m4a)
 ```
@@ -94,6 +99,7 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 - Couleurs : voir `styles/theme.css`. Îles : Lecture = sable, Écriture = ciel, Logique = herbe, Dessin = rose.
 - **Consonnes en bleu, voyelles en rouge** partout.
 - Icônes en SVG inline (pas d'emoji dans l'interface finale). Exception validée : les **images des mots** sont des emoji (c'est du contenu, pas de l'interface).
+- **Consignes qui ne changent pas** (La suite, L'intrus) : dites une seule fois en arrivant dans le jeu, pas à chaque question (lassant), ni après une erreur ; le bouton 🔊 les répète. Une consigne qui porte une info (« Combien de poissons ? ») est redite à chaque question.
 - Toucher plutôt que glisser-déposer (enfant de 6 ans).
 - Gros boutons (≥ 60 px), pas de survol, zoom et sélection désactivés.
 - **Difficulté** : Camillia a trouvé les premiers jeux trop simples pour son frère (6 ans). Monter vite : Compter va jusqu'à 20 avec des objets intrus, La suite jusqu'à ABCD avec « ? » au milieu ; Lecture : beaucoup plus de contenu, réponses « proches » dès le niveau 3, 4 cartes dès le niveau 4.
@@ -113,4 +119,5 @@ Principe : **données / logique / affichage** séparés. Le contenu vient des do
 8. ✅ Autocollants : un animal par passage de niveau (déduit des niveaux, pas sauvegardé), affiché en grand + Lumi ; album /album (bouton sur la carte). PAUSE_NIVEAU 3,2 s.
 9. ✅ Île Logique (herbe, icône formes) : La suite + Compter. Les îles reçoivent leur Lumi via lumi-<id>.m4a.
 10. ✅ Écris le mot (5ᵉ jeu Lecture). Île : 5 jeux sur une ligne en paysage, 3 colonnes en portrait.
-11. Plus tard : d'autres jeux Logique (l'intrus), une île Écriture.
+11. ✅ L'intrus (3ᵉ jeu Logique).
+12. Plus tard : un jeu de mémoire (Logique), une île Écriture.

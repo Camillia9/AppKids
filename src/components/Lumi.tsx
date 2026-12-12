@@ -6,18 +6,25 @@ interface Props {
   message?: string // écrit dans la bulle (pour les adultes) …
   son?: string     // … et dit à voix haute : /sounds/<son>.m4a (pour l'enfant)
   taille?: number
+  delai?: number   // attendre un peu avant de parler (ms), pour laisser finir un autre son
 }
 
 // Lumi, la mascotte : une étoile qui parle.
 // Elle dit son message dès qu'il change (en arrivant sur la page, ou quand on gagne),
 // et le bouton de la bulle le fait répéter.
 // Sans message ni son, elle est là mais se tait (pas de bulle).
-export default function Lumi({ message, son, taille = 150 }: Props) {
+export default function Lumi({ message, son, taille = 150, delai = 0 }: Props) {
   const url = son ? `/sounds/${son}.m4a` : null
 
   useEffect(() => {
-    if (url) jouerSon(url)
-  }, [url])
+    if (!url) return
+    if (delai === 0) {
+      jouerSon(url)
+      return
+    }
+    const minuteur = setTimeout(() => jouerSon(url), delai)
+    return () => clearTimeout(minuteur) // si on quitte avant la fin du délai : Lumi ne parle pas
+  }, [url, delai])
 
   return (
     <div className="lumi">
